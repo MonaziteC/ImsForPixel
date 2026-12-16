@@ -36,4 +36,6 @@
     <string name="scan_legacy">Старый отчёт; повторите поиск</string>
     <string name="n79_candidate">Возможная частота n79 (диапазон не указан)</string>
     <string name="n79_conflict">Частота n79 противоречит указанному диапазону</string>
+    <string name="n41_control_result">n41 указан: %1$d; возможные частоты: %2$d</string>
+    <string name="n79_old_conflict">Старый отчёт: частота n79; диапазон не подтверждён</string>
 </resources>

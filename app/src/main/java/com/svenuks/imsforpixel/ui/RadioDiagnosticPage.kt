@@ -139,8 +139,21 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
                             }))
                             if (result.has("nr_result_records")) Text(stringResource(R.string.scan_records, result.optInt("nr_result_records")))
                             if (result.has("reported_nr_bands")) Text("NR bands: " + result.optJSONArray("reported_nr_bands"))
+                            if (result.has("observed_nr_arfcn")) Text("NR-ARFCN: " + result.optJSONArray("observed_nr_arfcn"), style = MaterialTheme.typography.bodySmall)
+                            val evidence = result.optJSONArray("n79_frequency_evidence")
+                            if (evidence != null) for (i in 0 until evidence.length()) {
+                                val entry = evidence.getJSONObject(i)
+                                val frequency = entry.optDouble("frequency_mhz")
+                                val plmn = if (entry.isNull("plmn")) unknown else entry.optString("plmn")
+                                val rsrp = if (entry.isNull("ss_rsrp_dbm")) unknown else entry.optInt("ss_rsrp_dbm").toString() + " dBm"
+                                Text("NR-ARFCN " + entry.optString("nr_arfcn") + " · " +
+                                    (if (frequency.isFinite()) String.format(Locale.ROOT, "%.3f MHz", frequency) else unknown) +
+                                    " · PLMN " + plmn + " · " + rsrp, style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (label == "N41" && result.has("n41_reported_records")) Text(stringResource(R.string.n41_control_result, result.optInt("n41_reported_records"), result.optInt("n41_frequency_candidate_records")))
                             if (result.optBoolean("n79_observed")) Text(stringResource(R.string.n79_seen))
                             else if (result.optInt("n79_arfcn_candidate_records") > 0) Text(stringResource(R.string.n79_candidate))
+                            else if (result.optInt("n79_conflicting_records") > 0 && !result.has("n79_frequency_evidence")) Text(stringResource(R.string.n79_old_conflict))
                             else if (result.optInt("n79_conflicting_records") > 0) Text(stringResource(R.string.n79_conflict))
                             else if (state == "complete" && result.optInt("nr_result_records") > 0 && result.has("total_result_records")) Text(stringResource(R.string.n79_not_seen))
                             if (!result.isNull("scan_error")) Text("Scan error: " + result.optInt("scan_error"))

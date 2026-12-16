@@ -9,9 +9,10 @@ internal object NrScanEvidence {
         "NR_ALL" -> null
         else -> error("Invalid scan label")
     }
+    fun validBands(bands: IntArray): IntArray = bands.filter { it > 0 && it != Int.MAX_VALUE }.distinct().toIntArray()
     fun n79(bands: IntArray, arfcn: Int): String = when {
-        79 in bands -> "reported_band"
-        arfcn in 693334..733333 && bands.isEmpty() -> "arfcn_candidate"
+        79 in validBands(bands) -> "reported_band"
+        arfcn in 693334..733333 && validBands(bands).isEmpty() -> "arfcn_candidate"
         arfcn in 693334..733333 -> "conflicting_band_and_arfcn"
         else -> "not_observed"
     }

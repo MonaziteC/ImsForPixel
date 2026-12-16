@@ -36,4 +36,6 @@
     <string name="scan_legacy">Earlier scan format; repeat with this version</string>
     <string name="n79_candidate">n79 frequency candidate (band not reported)</string>
     <string name="n79_conflict">n79 frequency conflicts with reported band</string>
+    <string name="n41_control_result">n41 reported: %1$d; frequency candidates: %2$d</string>
+    <string name="n79_old_conflict">Earlier report: n79-range frequency; band validity unresolved</string>
 </resources>

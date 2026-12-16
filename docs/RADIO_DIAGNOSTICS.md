@@ -24,3 +24,7 @@ The optional n79 one-shot network scan is separate from A/B and requires an acti
 ## v1.3.2 scan controls
 
 Run N41 as a positive control, N79 as the target, and NR_ALL as a broader NR request, individually. A completed scan with zero NR records is inconclusive. Preserve reported bands, distinct NR frequency numbers (maximum 128), record counts and separate n79 explicit-band, frequency-only, and conflicting evidence. n41 frequency-only evidence is ambiguous because of overlapping bands. No PCI/NCI or raw cell records are retained; exported frequency/PLMN summaries can reveal coarse network context. Selection-policy readback is optional and read-only; unavailable/empty cannot prove bands are enabled or disabled. No new modem writes or frequency locking are implemented. Full modem UE capability is not exposed by this check.
+
+## v1.3.3 invalid band sentinel fix
+
+Ignore non-positive and unavailable integer band identifiers consistently in classification and reporting. An n79-range ARFCN with no valid band remains a frequency candidate, not a confirmed service channel. Show ARFCNs and candidate frequency/PLMN/signal evidence in the UI and export, bounded to 64 evidence records. Old v1.3.2 conflict reports without detailed evidence are labeled unresolved. No radio configuration is changed.

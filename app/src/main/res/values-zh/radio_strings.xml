@@ -36,4 +36,6 @@
     <string name="scan_legacy">旧版扫描报告，请用新版重测</string>
     <string name="n79_candidate">疑似 n79 频点（基带未返回频段）</string>
     <string name="n79_conflict">n79 频点与回报频段冲突</string>
+    <string name="n41_control_result">n41 明确回报：%1$d；疑似频点：%2$d</string>
+    <string name="n79_old_conflict">旧报告：存在 n79 范围频点，频段编号有效性待确认</string>
 </resources>

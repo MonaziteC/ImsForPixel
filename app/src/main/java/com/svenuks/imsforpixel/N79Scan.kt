@@ -64,6 +64,7 @@ internal object N79Scan {
         var n41ReportedRecords = 0
         val observedBands = sortedSetOf<Int>()
         val observedArfcns = sortedSetOf<Int>()
+        val n79FrequencyEvidence = linkedMapOf<String, JSONObject>()
         // Only coarse radio summary, never store location, PCI, NCI or raw CellInfo.
         val n79Plmns = linkedSetOf<String>()
         var n79Seen = false
@@ -79,6 +80,7 @@ internal object N79Scan {
                 .put("observed_nr_arfcn", JSONArray(observedArfcns.toList()))
                 .put("n79_arfcn_candidate_records", n79ArfcnCandidates)
                 .put("n79_conflicting_records", n79Conflicts)
+                .put("n79_frequency_evidence", JSONArray(n79FrequencyEvidence.values.toList()))
                 .put("n41_reported_records", n41ReportedRecords)
                 .put("n41_frequency_candidate_records", n41ArfcnCandidates)
                 .put("n79_observed", n79Seen).put("n79_plmns", JSONArray(n79Plmns.toList()))
@@ -101,24 +103,38 @@ internal object N79Scan {
                     for (cell in results.filterIsInstance<CellInfoNr>()) {
                         nrRecords++
                         val identity = cell.cellIdentity as? android.telephony.CellIdentityNr ?: continue
-                        val bands = identity.bands
+                        val bands = NrScanEvidence.validBands(identity.bands)
                         val arfcn = identity.nrarfcn
                         observedBands.addAll(bands.filter { it > 0 })
                         if (arfcn in 0..3279165 && observedArfcns.size < 128) observedArfcns.add(arfcn)
                         if (bands.isEmpty()) noBandRecords++
                         if (41 in bands) n41ReportedRecords++
                         else if (bands.isEmpty() && NrScanEvidence.n41FrequencyCandidate(arfcn)) n41ArfcnCandidates++
-                        when (NrScanEvidence.n79(bands, arfcn)) {
+                        val evidence = NrScanEvidence.n79(bands, arfcn)
+                        when (evidence) {
                             "reported_band" -> n79Seen = true
                             "arfcn_candidate" -> n79ArfcnCandidates++
                             "conflicting_band_and_arfcn" -> n79Conflicts++
                             else -> Unit
                         }
-                        if (79 !in bands) continue
+                        if (evidence == "not_observed") continue
                         val plmn = identity.mccString.orEmpty() + identity.mncString.orEmpty()
+                        val rsrp = (cell.cellSignalStrength as? android.telephony.CellSignalStrengthNr)?.ssRsrp
+                        val validPlmn = plmn.takeIf { it.matches(Regex("[0-9]{5,6}")) }
+                        val key = "$arfcn:$evidence:${validPlmn.orEmpty()}"
+                        if (n79FrequencyEvidence.containsKey(key) || n79FrequencyEvidence.size < 64) {
+                            val prior = n79FrequencyEvidence[key]?.optInt("ss_rsrp_dbm", Int.MIN_VALUE) ?: Int.MIN_VALUE
+                            val validRsrp = rsrp?.takeIf { it in -156..-31 }
+                            n79FrequencyEvidence[key] = JSONObject().put("evidence", evidence)
+                                .put("nr_arfcn", arfcn.takeIf { it in 0..3279165 } ?: JSONObject.NULL)
+                                .put("frequency_mhz", if (arfcn in 693334..733333) 3000.0 + (arfcn - 600000) * 0.015 else JSONObject.NULL)
+                                .put("reported_bands", JSONArray(bands.toList()))
+                                .put("plmn", validPlmn ?: JSONObject.NULL)
+                                .put("ss_rsrp_dbm", maxOf(prior, validRsrp ?: Int.MIN_VALUE).takeUnless { it == Int.MIN_VALUE } ?: JSONObject.NULL)
+                        }
+                        if (evidence != "reported_band") continue
                         if (plmn.matches(Regex("[0-9]{5,6}"))) n79Plmns.add(plmn)
                         else n79UnknownPlmn = true
-                        val rsrp = (cell.cellSignalStrength as? android.telephony.CellSignalStrengthNr)?.ssRsrp
                         if (rsrp != null && rsrp in -156..-31) maxRsrp = maxOf(maxRsrp ?: rsrp, rsrp)
                     }
                 }
