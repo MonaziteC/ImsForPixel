@@ -155,7 +155,10 @@ class GuardianInstrumentation : Instrumentation() {
                     radioRequest.optString("id") != radioId && (radioJob == null || radioJob!!.isDone)) {
                     radioId = radioRequest.optString("id")
                     radioJob = radioExecutor.submit {
-                        RadioDiagnostics.capture(ctx, radioRequest) { !GuardianStore.stopRequested(ctx, id) && permission() }
+                        RadioDiagnostics.capture(ctx, radioRequest) {
+                            !GuardianStore.stopRequested(ctx, id) && permission() &&
+                                (radioRequest.optString("label") != "N79" || callsIdle())
+                        }
                     }
                 }
                 var phase = "config_unreadable"

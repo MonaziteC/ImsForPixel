@@ -16,3 +16,7 @@ Android 12+ only. The platform's physical-channel listener requires READ_PRECISE
 - Pixel / China Mobile: defaults and guarded settings, data-only speed test, compare reports; inspect unknown/error cases; verify guardian still operates normally.
 - China Telecom: same A/B on the affected Pixel and ideally comparative Samsung measurements.
 - No claimed throughput improvement until measured. No speculative modem writes.
+
+## v1.3.1 n79 experiment
+
+The optional n79 one-shot network scan is separate from A/B and requires an active guardian, Android 13+, user-granted precise location and enabled system location. The platform may deny or reject the scan. Keep the page visible, do not scan during calls; mobile data may briefly be interrupted. Only band 79 confirmation, operator codes and signal summary are retained, never raw identities. No band locks, network selection changes or modem writes. Scan detection is not proof of serving carrier aggregation. A/B captures now retain n79 serving callbacks and best simultaneous n79 configuration, and collect device-wide mobile-interface receive counter deltas regardless of default transport (including VPN). This metric is not specific to the selected SIM or VPN tunnel.

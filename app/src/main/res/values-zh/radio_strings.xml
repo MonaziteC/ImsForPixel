@@ -22,4 +22,11 @@
     <string name="radio_primary">主载波</string>
     <string name="radio_secondary">辅载波</string>
     <string name="radio_export">分享本地 A/B 报告</string>
+    <string name="n79_title">n79 定向扫描</string>
+    <string name="n79_help">需要已授权的守护会话及 Android 13+。保持本页可见，开启定位。扫描结果不等同于已建立的服务载波。</string>
+    <string name="n79_warning">单次扫描可能短暂影响移动网络。请勿在通话时扫描。系统需要精确定位权限；仅保存频段、运营商和信号摘要，不执行锁频。</string>
+    <string name="n79_start">扫描 n79</string>
+    <string name="n79_seen">扫描发现 n79；尚未证明聚合</string>
+    <string name="n79_not_seen">扫描完成，未观测到 n79（不代表没有覆盖）</string>
+    <string name="n79_serving">n79 服务载波回调：%1$d</string>
 </resources>

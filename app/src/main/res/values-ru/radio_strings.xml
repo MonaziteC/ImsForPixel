@@ -22,4 +22,11 @@
     <string name="radio_primary">Основная</string>
     <string name="radio_secondary">Дополнительная</string>
     <string name="radio_export">Поделиться локальным отчётом A/B</string>
+    <string name="n79_title">Целевой поиск n79</string>
+    <string name="n79_help">Нужен активный сеанс защиты и Android 13+. Оставьте экран открытым и включите геолокацию. Результаты поиска не равны активным несущим.</string>
+    <string name="n79_warning">Разовый поиск может кратко прервать передачу данных. Не запускайте во время звонка. Требуется точная геолокация; сохраняются только диапазон, оператор и сигнал. Блокировки частот нет.</string>
+    <string name="n79_start">Поиск n79</string>
+    <string name="n79_seen">n79 найден; агрегация не подтверждена</string>
+    <string name="n79_not_seen">Поиск завершён, n79 не обнаружен (не доказательство отсутствия покрытия)</string>
+    <string name="n79_serving">Сообщения об активной несущей n79: %1$d</string>
 </resources>

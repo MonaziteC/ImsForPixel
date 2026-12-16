@@ -1,6 +1,11 @@
 package com.svenuks.imsforpixel.ui
 
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -22,16 +27,31 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
     val ctx = LocalContext.current
     var reports by remember { mutableStateOf<List<JSONObject?>>(listOf(null, null)) }
     var pending by remember { mutableStateOf<JSONObject?>(null) }
+    var scanReport by remember { mutableStateOf<JSONObject?>(null) }
+    var confirmScan by remember { mutableStateOf(false) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result[Manifest.permission.ACCESS_FINE_LOCATION] == true) onCapture("N79")
+        else permissionDenied = true
+    }
     LaunchedEffect(Unit) {
         while (true) {
             val data = withContext(Dispatchers.IO) {
-                listOf(RadioDiagnosticStore.report(ctx, "A"), RadioDiagnosticStore.report(ctx, "B")) to RadioDiagnosticStore.pending(ctx)
+                Triple(listOf(RadioDiagnosticStore.report(ctx, "A"), RadioDiagnosticStore.report(ctx, "B")), RadioDiagnosticStore.pending(ctx), RadioDiagnosticStore.report(ctx, "N79"))
             }
-            reports = data.first; pending = data.second
+            reports = data.first; pending = data.second; scanReport = data.third
             delay(1000)
         }
     }
     val unknown = stringResource(R.string.ui_unknown)
+    if (confirmScan) AlertDialog(onDismissRequest = { confirmScan = false },
+        title = { Text(stringResource(R.string.n79_title)) }, text = { Text(stringResource(R.string.n79_warning)) },
+        confirmButton = { TextButton(onClick = {
+            confirmScan = false; permissionDenied = false
+            if (ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) onCapture("N79")
+            else permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+        }) { Text(stringResource(android.R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { confirmScan = false }) { Text(stringResource(android.R.string.cancel)) } })
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Text(stringResource(R.string.radio_title), style = MaterialTheme.typography.headlineSmall)
@@ -70,6 +90,7 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
                         val bw = best?.takeUnless { it.isNull("nr_downlink_total_khz") }?.optLong("nr_downlink_total_khz")
                         val rx = report.takeUnless { it.isNull("device_mobile_rx_peak_mbps") }?.optDouble("device_mobile_rx_peak_mbps")
                         Text(stringResource(R.string.radio_nr_count, nr?.toString() ?: unknown))
+                        if (report.has("n79_serving_callbacks")) Text(stringResource(R.string.n79_serving, report.optInt("n79_serving_callbacks")))
                         Text(stringResource(R.string.radio_bandwidth, bw?.let { String.format(Locale.ROOT, "%.1f MHz", it / 1000.0) } ?: unknown))
                         Text(stringResource(R.string.radio_current_nr, latest?.takeUnless { it.isNull("nr_serving_records") }?.optInt("nr_serving_records")?.toString() ?: unknown))
                         Text(stringResource(R.string.radio_traffic, rx?.takeIf { it.isFinite() }?.let { String.format(Locale.ROOT, "%.1f Mbps", it) } ?: unknown))
@@ -90,8 +111,30 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
             }
         }
         item {
-            OutlinedButton(enabled = !busy && pending == null && reports.any { it != null }, modifier = Modifier.fillMaxWidth(), onClick = {
-                val body = JSONObject().put("schema", 1).put("A", reports[0] ?: JSONObject.NULL).put("B", reports[1] ?: JSONObject.NULL).toString(2)
+            OutlinedCard {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.n79_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.n79_help))
+                    if (pending?.optString("label") == "N79") LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    if (permissionDenied) Text(stringResource(R.string.radio_denied))
+                    scanReport?.let { result ->
+                        val state = result.optString("state")
+                        Text(stringResource(when (state) {
+                            "queued", "capturing" -> if (pending?.optString("label") == "N79") R.string.radio_running else R.string.radio_incomplete
+                            "complete" -> if (result.optBoolean("n79_observed")) R.string.n79_seen else R.string.n79_not_seen
+                            "denied" -> R.string.radio_denied
+                            else -> R.string.radio_incomplete
+                        }))
+                        if (result.optBoolean("n79_observed")) Text(result.optJSONArray("n79_plmns")?.toString().orEmpty())
+                        if (!result.isNull("scan_error")) Text("Scan error: " + result.optInt("scan_error"))
+                    }
+                    Button(onClick = { confirmScan = true }, enabled = guardianActive && Build.VERSION.SDK_INT >= 33 && !busy && pending == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.n79_start)) }
+                }
+            }
+        }
+        item {
+            OutlinedButton(enabled = !busy && pending == null && (reports.any { it != null } || scanReport != null), modifier = Modifier.fillMaxWidth(), onClick = {
+                val body = JSONObject().put("schema", 1).put("A", reports[0] ?: JSONObject.NULL).put("B", reports[1] ?: JSONObject.NULL).put("N79", scanReport ?: JSONObject.NULL).toString(2)
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), null))
             }) { Text(stringResource(R.string.radio_export)) }
         }

@@ -22,4 +22,11 @@
     <string name="radio_primary">Primary</string>
     <string name="radio_secondary">Secondary</string>
     <string name="radio_export">Share local A/B report</string>
+    <string name="n79_title">n79 targeted scan</string>
+    <string name="n79_help">Requires an active authorized guardian and Android 13+. Keep this screen visible and enable location. Scan results are separate from serving-carrier observations.</string>
+    <string name="n79_warning">A one-shot scan may briefly interrupt mobile data. Do not scan during calls. Android requires precise location permission; only band, operator and signal summaries are saved. No frequency lock is applied.</string>
+    <string name="n79_start">Scan n79 once</string>
+    <string name="n79_seen">n79 observed in scan; aggregation not yet proven</string>
+    <string name="n79_not_seen">Scan complete; n79 not observed (not proof of no coverage)</string>
+    <string name="n79_serving">n79 serving-channel callbacks: %1$d</string>
 </resources>

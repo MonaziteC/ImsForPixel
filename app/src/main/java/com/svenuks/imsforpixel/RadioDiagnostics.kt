@@ -25,7 +25,10 @@ internal object RadioDiagnostics {
             RadioDiagnosticStore.fail(context, request, "unsupported")
             return
         }
-        try { capture31(context, request, keepGoing) }
+        try {
+            if (request.optString("label") == "N79") N79Scan.capture(context, request, keepGoing)
+            else capture31(context, request, keepGoing)
+        }
         catch (_: SecurityException) { RadioDiagnosticStore.fail(context, request, "denied") }
         catch (_: InterruptedException) { RadioDiagnosticStore.fail(context, request, "interrupted"); Thread.currentThread().interrupt() }
         catch (_: Exception) { RadioDiagnosticStore.fail(context, request, "failed") }
@@ -94,6 +97,8 @@ internal object RadioDiagnostics {
         var events = 0
         var best: RadioSummary.Snapshot? = null
         var latest: RadioSummary.Snapshot? = null
+        var bestN79: RadioSummary.Snapshot? = null
+        var n79Callbacks = 0
         val callback = object : TelephonyCallback(), TelephonyCallback.PhysicalChannelConfigListener {
             override fun onPhysicalChannelConfigChanged(configs: MutableList<PhysicalChannelConfig>) {
                 val snap = RadioSummary.Snapshot(configs.map {
@@ -103,6 +108,10 @@ internal object RadioDiagnostics {
                     events++
                     latest = snap
                     if (RadioSummary.better(snap, best)) best = snap
+                    if (snap.nr.any { it.band == 79 }) {
+                        n79Callbacks++
+                        if (RadioSummary.better(snap, bestN79)) bestN79 = snap
+                    }
                     if (observations.size < 96) observations.add(encode(snap)
                         .put("offset_ms", SystemClock.elapsedRealtime() - begin)
                         .put("initial_callback", events == 1))
@@ -116,6 +125,7 @@ internal object RadioDiagnostics {
         var previousAt = begin
         var peakMbps: Double? = null
         val transports = linkedSetOf<String>()
+        val rateSamples = JSONArray()
         report.put("carrier_config_start", config())
         RadioDiagnosticStore.publish(ctx, req, report)
         try {
@@ -133,15 +143,19 @@ internal object RadioDiagnostics {
                 val activeTransport = transport()
                 transports.add(activeTransport)
                 val rx = TrafficStats.getMobileRxBytes()
-                if (activeTransport == "cellular" && rx >= 0 && previousRx >= 0 && rx >= previousRx && now > previousAt) {
+                if (rx >= 0 && previousRx >= 0 && rx >= previousRx && now > previousAt) {
                     val rate = (rx - previousRx).toDouble() * 8 / (now - previousAt) / 1000
                     peakMbps = maxOf(peakMbps ?: 0.0, rate)
+                    rateSamples.put(JSONObject().put("offset_ms", now - begin).put("interval_ms", now - previousAt)
+                        .put("mobile_rx_mbps", rate).put("default_transport", activeTransport))
                 }
                 previousRx = rx; previousAt = now
                 synchronized(lock) {
                     report.put("physical_channel_events", events)
                     report.put("latest", latest?.let(::encode) ?: JSONObject.NULL)
                     report.put("best_simultaneous_nr", best?.let(::encode) ?: JSONObject.NULL)
+                    .put("n79_serving_callbacks", n79Callbacks)
+                    .put("best_with_n79", bestN79?.let(::encode) ?: JSONObject.NULL)
                     report.put("observations", JSONArray(observations.toList()))
                 }
                 report.put("elapsed_seconds", (now - begin) / 1000)
@@ -149,6 +163,8 @@ internal object RadioDiagnostics {
                     .put("cached_nr_signal", signal())
                     .put("transports", JSONArray(transports.toList()))
                     .put("device_mobile_rx_peak_mbps", peakMbps ?: JSONObject.NULL)
+                    .put("mobile_rx_scope", "device_wide_mobile_interfaces_not_vpn_or_sim_specific")
+                    .put("mobile_rx_samples", rateSamples)
                 RadioDiagnosticStore.publish(ctx, req, report)
                 Thread.sleep(1000)
             }
@@ -163,6 +179,8 @@ internal object RadioDiagnostics {
                 report.put("physical_channel_events", events)
                     .put("latest", latest?.let(::encode) ?: JSONObject.NULL)
                     .put("best_simultaneous_nr", best?.let(::encode) ?: JSONObject.NULL)
+                    .put("n79_serving_callbacks", n79Callbacks)
+                    .put("best_with_n79", bestN79?.let(::encode) ?: JSONObject.NULL)
                     .put("observations", JSONArray(observations.toList()))
                 if (state == "complete" && events == 0) state = "no_callback"
             }
