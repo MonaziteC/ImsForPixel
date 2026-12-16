@@ -176,7 +176,11 @@ internal object N79PolicyTrial {
             if (applied && record != null) {
                 val wasInterrupted=Thread.interrupted()
                 report.put("phase","restoring"); runCatching { save() }
-                val outcome=try { restore(ctx,record,report) } catch (e: Exception) { reason(e) }
+                // Do not discard the recovery journal on an unacknowledged asynchronous write.
+                // A delayed completion could otherwise arrive after observing the original policy.
+                val outcome=if (report.optString("apply_callback") !in listOf("accepted","rejected"))
+                    "apply_completion_unknown_manual_recovery"
+                else try { restore(ctx,record,report) } catch (e: Exception) { reason(e) }
                 report.put("restore_state",outcome)
                 if (wasInterrupted) Thread.currentThread().interrupt()
                 done(if (outcome == "original_verified") terminal else "restore_required")
