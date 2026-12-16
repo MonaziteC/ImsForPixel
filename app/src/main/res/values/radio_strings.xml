@@ -38,4 +38,12 @@
     <string name="n79_conflict">n79 frequency conflicts with reported band</string>
     <string name="n41_control_result">n41 reported: %1$d; frequency candidates: %2$d</string>
     <string name="n79_old_conflict">Earlier report: n79-range frequency; band validity unresolved</string>
+    <string name="auto_radio_title">One-tap n79 diagnostic</string>
+    <string name="auto_radio_help">Automatically scan n79 and then monitor serving carriers for 60 seconds. No test traffic is generated. Use mobile data during monitoring.</string>
+    <string name="auto_radio_warning">Requires the active authorized session and precise location permission. Scan may briefly interrupt data. No radio settings are changed. Do not run during calls. The report contains radio frequencies and operator information, not cell identifiers.</string>
+    <string name="auto_radio_scan">Scanning n79…</string>
+    <string name="auto_radio_monitor">Monitoring serving carriers…</string>
+    <string name="auto_radio_candidates">n79 serving frequency candidates: %1$d</string>
+    <string name="auto_radio_export">Share diagnostic report</string>
+    <string name="auto_radio_start">Start automatic diagnostic</string>
 </resources>

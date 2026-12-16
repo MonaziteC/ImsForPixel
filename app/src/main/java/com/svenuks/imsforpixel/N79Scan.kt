@@ -27,18 +27,20 @@ import java.util.concurrent.TimeUnit
 internal object N79Scan {
     @RequiresApi(31)
     @SuppressLint("MissingPermission")
-    fun capture(ctx: Context, req: JSONObject, keepGoing: () -> Boolean) {
-        if (Build.VERSION.SDK_INT < 33) { RadioDiagnosticStore.fail(ctx, req, "unsupported"); return }
+    fun capture(ctx: Context, req: JSONObject, keepGoing: () -> Boolean,
+        publish: (JSONObject) -> Unit = { RadioDiagnosticStore.publish(ctx, req, it) }) {
+        fun fail(reason: String) = publish(JSONObject().put("schema", 1).put("state", reason))
+        if (Build.VERSION.SDK_INT < 33) { fail("unsupported"); return }
         if (req.optString("owner") == "standalone" ||
             ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
             !ctx.getSystemService(LocationManager::class.java).isLocationEnabled) {
-            RadioDiagnosticStore.fail(ctx, req, "denied"); return
+            fail("denied"); return
         }
         val sub = SubscriptionManager.getActiveDataSubscriptionId()
         val sm = ctx.getSystemService(SubscriptionManager::class.java)
         val info = sm.activeSubscriptionInfoList.orEmpty().firstOrNull { it.subscriptionId == sub }
-        if (info == null) { RadioDiagnosticStore.fail(ctx, req, "no_data_sim"); return }
-        if (!keepGoing()) { RadioDiagnosticStore.fail(ctx, req, "interrupted"); return }
+        if (info == null) { fail("no_data_sim"); return }
+        if (!keepGoing()) { fail("interrupted"); return }
         val tm = ctx.getSystemService(TelephonyManager::class.java).createForSubscriptionId(sub)
         val label = req.getString("label")
         val requested = NrScanEvidence.requestedBands(label)
@@ -87,7 +89,7 @@ internal object N79Scan {
                 .put("n79_unknown_plmn", n79UnknownPlmn)
                 .put("n79_best_rsrp_dbm", maxRsrp ?: JSONObject.NULL)
                 .put("elapsed_seconds", (SystemClock.elapsedRealtime() - begin) / 1000)
-            RadioDiagnosticStore.publish(ctx, req, report)
+            publish(report)
         }
         fun end(state: String, code: Int? = null) = synchronized(lock) {
             if (terminal == "capturing") { terminal = state; error = code }

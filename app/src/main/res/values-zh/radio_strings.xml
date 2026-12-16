@@ -38,4 +38,12 @@
     <string name="n79_conflict">n79 频点与回报频段冲突</string>
     <string name="n41_control_result">n41 明确回报：%1$d；疑似频点：%2$d</string>
     <string name="n79_old_conflict">旧报告：存在 n79 范围频点，频段编号有效性待确认</string>
+    <string name="auto_radio_title">n79 一键专项检测</string>
+    <string name="auto_radio_help">自动扫描 n79，随后连续监测服务载波 60 秒。不主动产生测速流量，监测期间可正常使用移动数据。</string>
+    <string name="auto_radio_warning">需要已授权会话和精确定位权限。扫描可能短暂影响数据连接，不修改无线设置，请勿在通话期间启动。报告包含频点和运营商信息，不保存小区标识。</string>
+    <string name="auto_radio_scan">正在扫描 n79…</string>
+    <string name="auto_radio_monitor">正在监测服务载波，可使用移动数据…</string>
+    <string name="auto_radio_candidates">n79 疑似服务频点回调：%1$d</string>
+    <string name="auto_radio_export">分享专项检测报告</string>
+    <string name="auto_radio_start">开始一键检测</string>
 </resources>

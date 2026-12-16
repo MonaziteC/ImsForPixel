@@ -38,4 +38,12 @@
     <string name="n79_conflict">Частота n79 противоречит указанному диапазону</string>
     <string name="n41_control_result">n41 указан: %1$d; возможные частоты: %2$d</string>
     <string name="n79_old_conflict">Старый отчёт: частота n79; диапазон не подтверждён</string>
+    <string name="auto_radio_title">Диагностика n79</string>
+    <string name="auto_radio_help">Автоматический поиск n79, затем 60 секунд наблюдения за несущими. Тестовый трафик не создаётся.</string>
+    <string name="auto_radio_warning">Нужны активный сеанс и точная геолокация. Поиск может кратко прервать данные. Настройки не меняются. Не запускайте во время звонка.</string>
+    <string name="auto_radio_scan">Поиск n79…</string>
+    <string name="auto_radio_monitor">Наблюдение за несущими…</string>
+    <string name="auto_radio_candidates">Возможные частоты активных несущих n79: %1$d</string>
+    <string name="auto_radio_export">Поделиться отчётом</string>
+    <string name="auto_radio_start">Начать диагностику</string>
 </resources>

@@ -61,7 +61,7 @@ internal object GuardianController {
     fun diagnose(context: Context, label: String, port: Int? = null) {
         val status = GuardianStore.latest(context)
         val active = GuardianStore.active(context, status)
-        if (NrScanEvidence.isScan(label)) {
+        if (NrScanEvidence.isScan(label) || label == "N79_AUTO") {
             check(active && status?.optString("state") == "running") { "Active guardian required" }
             check(context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         }

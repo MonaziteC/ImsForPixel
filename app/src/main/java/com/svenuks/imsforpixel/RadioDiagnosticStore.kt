@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-/** Five bounded, opt-in reports. No raw radio dumps or subscriber identifiers. */
+/** Six bounded, opt-in reports. No raw radio dumps or subscriber identifiers. */
 internal object RadioDiagnosticStore {
     const val DURATION_MS = 60_000L
     private const val START_TIMEOUT_MS = 30_000L
@@ -22,7 +22,7 @@ internal object RadioDiagnosticStore {
         catch (e: Exception) { atomic.failWrite(out); throw e }
     }
     private fun reportFile(ctx: Context, label: String): File {
-        require(label in listOf("A", "B", "N79", "N41", "NR_ALL"))
+        require(label in listOf("A", "B", "N79", "N41", "NR_ALL", "N79_AUTO"))
         return File(root(ctx), "radio-$label.json")
     }
     fun report(ctx: Context, label: String) = read(reportFile(ctx, label))
@@ -31,11 +31,12 @@ internal object RadioDiagnosticStore {
         val req = request(ctx) ?: return null
         if (req.optInt("boot", -2) != GuardianStore.boot(ctx)) return null
         val label = req.optString("label")
-        if (label !in listOf("A", "B", "N79", "N41", "NR_ALL")) return null
+        if (label !in listOf("A", "B", "N79", "N41", "NR_ALL", "N79_AUTO")) return null
         val id = req.optString("id")
         val result = report(ctx, label)
         val age = SystemClock.elapsedRealtime() - req.optLong("created", -1)
-        if (age !in 0..(START_TIMEOUT_MS + DURATION_MS + 15_000L)) return null
+        val duration = if (label == "N79_AUTO") 135_000L else DURATION_MS
+        if (age !in 0..(START_TIMEOUT_MS + duration + 15_000L)) return null
         if (result != null && result.optString("id") == id) {
             if (result.optString("state") == "queued" && age > START_TIMEOUT_MS) return null
             if (result.optString("state") !in listOf("queued", "capturing")) return null
@@ -45,7 +46,7 @@ internal object RadioDiagnosticStore {
     @Synchronized
     fun newRequest(ctx: Context, label: String, owner: String): JSONObject {
         check(pending(ctx) == null) { "Capture already running" }
-        require(label in listOf("A", "B", "N79", "N41", "NR_ALL"))
+        require(label in listOf("A", "B", "N79", "N41", "NR_ALL", "N79_AUTO"))
         require(owner == "standalone" || GuardianStore.validId(owner))
         val req = JSONObject().put("id", UUID.randomUUID().toString())
             .put("label", label).put("owner", owner)

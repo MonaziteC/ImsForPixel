@@ -2,7 +2,8 @@ package com.svenuks.imsforpixel
 
 /** Deliberately distinguishes unknown from zero and LTE+NR from NR+NR. */
 internal object RadioSummary {
-    data class Channel(val rat: Int, val role: Int, val band: Int, val downKhz: Int)
+    data class Channel(val rat: Int, val role: Int, val band: Int, val downKhz: Int,
+        val downArfcn: Int = -1, val upArfcn: Int = -1, val upKhz: Int = -1)
     data class Snapshot(val channels: List<Channel>) {
         val serving = channels.filter { it.role == 1 || it.role == 2 }
         val nr = serving.filter { it.rat == 20 }

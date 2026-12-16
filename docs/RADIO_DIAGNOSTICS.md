@@ -28,3 +28,7 @@ Run N41 as a positive control, N79 as the target, and NR_ALL as a broader NR req
 ## v1.3.3 invalid band sentinel fix
 
 Ignore non-positive and unavailable integer band identifiers consistently in classification and reporting. An n79-range ARFCN with no valid band remains a frequency candidate, not a confirmed service channel. Show ARFCNs and candidate frequency/PLMN/signal evidence in the UI and export, bounded to 64 evidence records. Old v1.3.2 conflict reports without detailed evidence are labeled unresolved. No radio configuration is changed.
+
+## v1.3.4 one-tap n79 diagnostic
+
+Runs one directed scan followed by a separate 60-second serving-carrier capture on the same active data subscription. The report retains both phases, serving DL/UL ARFCN and bandwidth, explicit versus frequency-only n79 evidence, device-wide mobile RX/TX counters, and cached NR cell observations every five seconds (not a serving-carrier or fresh measurement guarantee). No traffic is generated, no radio settings are changed, no raw cell IDs or system bug reports are collected. Keep location enabled and use mobile data during monitoring. Full UE Capability/RRC signalling remains unavailable via public Telephony APIs. Export is user-initiated.
