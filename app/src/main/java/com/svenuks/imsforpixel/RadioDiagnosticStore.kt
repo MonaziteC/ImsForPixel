@@ -36,11 +36,13 @@ internal object RadioDiagnosticStore {
         val result = report(ctx, label)
         val age = SystemClock.elapsedRealtime() - req.optLong("created", -1)
         if (age !in 0..(START_TIMEOUT_MS + DURATION_MS + 15_000L)) return null
-        if (result?.optString("id") == id) {
-            if (result.optString("state") != "capturing") return null
+        if (result != null && result.optString("id") == id) {
+            if (result.optString("state") == "queued" && age > START_TIMEOUT_MS) return null
+            if (result.optString("state") !in listOf("queued", "capturing")) return null
         } else if (age > START_TIMEOUT_MS) return null
         return req
     }
+    @Synchronized
     fun newRequest(ctx: Context, label: String, owner: String): JSONObject {
         check(pending(ctx) == null) { "Capture already running" }
         require(label in listOf("A", "B"))
@@ -49,6 +51,7 @@ internal object RadioDiagnosticStore {
             .put("label", label).put("owner", owner)
             .put("created", SystemClock.elapsedRealtime()).put("boot", GuardianStore.boot(ctx))
         write(File(root(ctx), "radio-request.json"), req)
+        publish(ctx, req, JSONObject().put("schema", 1).put("state", "queued"))
         return req
     }
     fun publish(ctx: Context, req: JSONObject, report: JSONObject) {

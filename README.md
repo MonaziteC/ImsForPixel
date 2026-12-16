@@ -22,6 +22,10 @@ Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)�
 
 5G+ 图标和实际载波聚合由网络、基带与系统共同决定。应用调整配置可用性和图标策略，**不能强制建立 5G-Advanced 连接，也不保证始终显示 5G+**。
 
+## v1.3 开发分支状态
+
+main 已加入只读 A/B 无线诊断，记录实际 NR 服务载波、同一次观测的总带宽、配置回读及整机移动数据接收速率。详见 [无线诊断与验证](docs/RADIO_DIAGNOSTICS.md)。尚无真机提速证据，正式发布仍以 Releases 为准。
+
 ## 下载与开始使用
 
 从 [Releases](https://github.com/MonaziteC/ImsForPixel/releases) 下载 APK。当前版本为 [v1.2.1](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.1)。

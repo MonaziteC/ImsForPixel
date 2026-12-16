@@ -118,8 +118,8 @@ fun PixelImsApp(initialPage: String = "status") {
                     finally { launching = false }
                 }
             })
-        else if (page == "status") StatusPage(Modifier.padding(insets), snapshot, active, controlBusy, autoGuard,
-            onApply = { apply() }, onView = { page = "config" }, onRestore = { restoreDialog = true })
+        else if (page == "status") StatusPage(Modifier.padding(insets), snapshot, active, busy, autoGuard,
+            operationBlocked = radioPending, onApply = { apply() }, onView = { page = "config" }, onRestore = { restoreDialog = true })
         else ConfigPage(Modifier.padding(insets), prefs, revision, active || controlBusy, controlBusy, autoGuard,
             onApply = { apply() }, onAutoGuard = { prefs.edit().putBoolean("guardian_enabled", it).commit() })
     }
@@ -164,7 +164,7 @@ fun PixelImsApp(initialPage: String = "status") {
 
 @Composable
 internal fun StatusPage(modifier: Modifier, snapshot: JSONObject?, active: Boolean, busy: Boolean,
-    autoGuard: Boolean, onApply: () -> Unit, onView: () -> Unit, onRestore: () -> Unit) {
+    autoGuard: Boolean, onApply: () -> Unit, onView: () -> Unit, onRestore: () -> Unit, operationBlocked: Boolean = false) {
     val phase = snapshot?.optString("phase").orEmpty()
     val stale = active && SystemClock.elapsedRealtime() - (snapshot?.optLong("elapsed") ?: 0) > 120_000
     val healthy = active && !stale && phase in listOf("matching", "verified")
@@ -193,7 +193,7 @@ internal fun StatusPage(modifier: Modifier, snapshot: JSONObject?, active: Boole
                         else -> R.string.ui_guard_intro
                     }), style = MaterialTheme.typography.bodyMedium)
                     if (active && !busy) Text(stringResource(R.string.guard_count, snapshot?.optInt("repairs") ?: 0), style = MaterialTheme.typography.labelLarge)
-                    Button(onClick = onApply, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onApply, enabled = !busy && !operationBlocked, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(if (active) R.string.ui_edit else if (autoGuard) R.string.ui_apply_guard else R.string.ui_apply))
                     }
                     if (active) TextButton(onClick = onView, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.ui_view_config)) }
@@ -228,7 +228,7 @@ internal fun StatusPage(modifier: Modifier, snapshot: JSONObject?, active: Boole
                 Icon(Icons.Default.Settings, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_open_config))
             }
-            OutlinedButton(onClick = onRestore, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onRestore, enabled = !busy && !operationBlocked, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.ui_restore))
             }

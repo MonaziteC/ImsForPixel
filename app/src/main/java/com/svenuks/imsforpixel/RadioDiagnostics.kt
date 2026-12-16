@@ -17,7 +17,6 @@ import androidx.annotation.RequiresApi
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicReference
 
 /** Authorized, read-only 60-second capture on the active mobile-data subscription. */
 internal object RadioDiagnostics {

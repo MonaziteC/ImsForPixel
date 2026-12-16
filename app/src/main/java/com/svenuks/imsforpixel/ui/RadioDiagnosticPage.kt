@@ -50,7 +50,8 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
                     if (report != null) {
                         val state = report.optString("state")
                         val status = when {
-                            state == "capturing" && !running -> "interrupted"
+                            state in listOf("queued", "capturing") && !running -> "interrupted"
+                            state == "queued" -> "capturing"
                             else -> state
                         }
                         Text(stringResource(when (status) {

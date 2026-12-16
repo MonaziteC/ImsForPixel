@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_title">Радиосеть</string>
+    <string name="radio_explain">Запишите 60 секунд до (A) и после (B) изменения конфигурации. Используйте одну SIM, место и сервер теста скорости. Отключите Wi-Fi и VPN. Наблюдаемые несущие не гарантируют рост скорости.</string>
+    <string name="radio_guard">Используется действующий сеанс защиты. Сбор не меняет настройки сети.</string>
+    <string name="radio_standalone">Авторизуйте отдельный сеанс только для чтения. Настройки не будут изменены или сброшены.</string>
+    <string name="radio_a">A · Исходные настройки (сбросьте вручную)</string>
+    <string name="radio_b">B · Изменённая конфигурация</string>
+    <string name="radio_start">Запись 60 с</string>
+    <string name="radio_complete">Запись завершена</string>
+    <string name="radio_running">Идёт запись</string>
+    <string name="radio_denied">Нет разрешения на чтение радиоданных</string>
+    <string name="radio_unsupported">Требуется Android 12 или новее</string>
+    <string name="radio_no_sim">Нет активной SIM для данных</string>
+    <string name="radio_no_callback">Нет данных о физических каналах</string>
+    <string name="radio_sim_changed">SIM для данных изменилась; повторите запись</string>
+    <string name="radio_incomplete">Запись не завершена</string>
+    <string name="radio_nr_count">Максимум одновременно наблюдаемых записей NR: %1$s</string>
+    <string name="radio_bandwidth">Суммарная полоса NR в этом наблюдении: %1$s</string>
+    <string name="radio_current_nr">Последнее число записей NR: %1$s</string>
+    <string name="radio_traffic">Пиковая скорость приёма мобильных данных устройства: %1$s</string>
+    <string name="radio_primary">Основная</string>
+    <string name="radio_secondary">Дополнительная</string>
+    <string name="radio_export">Поделиться локальным отчётом A/B</string>
+</resources>
