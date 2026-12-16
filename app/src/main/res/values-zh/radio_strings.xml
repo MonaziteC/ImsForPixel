@@ -29,4 +29,11 @@
     <string name="n79_seen">扫描发现 n79；尚未证明聚合</string>
     <string name="n79_not_seen">扫描完成，未观测到 n79（不代表没有覆盖）</string>
     <string name="n79_serving">n79 服务载波回调：%1$d</string>
+    <string name="n41_scan">扫描 n41（阳性对照）</string>
+    <string name="nr_all_scan">扫描全部 NR 频段</string>
+    <string name="scan_records">NR 返回记录：%1$d</string>
+    <string name="scan_no_nr">未返回 NR 记录，不能判断覆盖</string>
+    <string name="scan_legacy">旧版扫描报告，请用新版重测</string>
+    <string name="n79_candidate">疑似 n79 频点（基带未返回频段）</string>
+    <string name="n79_conflict">n79 频点与回报频段冲突</string>
 </resources>

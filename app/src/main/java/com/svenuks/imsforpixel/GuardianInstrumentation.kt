@@ -157,7 +157,7 @@ class GuardianInstrumentation : Instrumentation() {
                     radioJob = radioExecutor.submit {
                         RadioDiagnostics.capture(ctx, radioRequest) {
                             !GuardianStore.stopRequested(ctx, id) && permission() &&
-                                (radioRequest.optString("label") != "N79" || callsIdle())
+                                (!NrScanEvidence.isScan(radioRequest.optString("label")) || callsIdle())
                         }
                     }
                 }

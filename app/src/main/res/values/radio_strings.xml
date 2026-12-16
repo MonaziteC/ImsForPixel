@@ -29,4 +29,11 @@
     <string name="n79_seen">n79 observed in scan; aggregation not yet proven</string>
     <string name="n79_not_seen">Scan complete; n79 not observed (not proof of no coverage)</string>
     <string name="n79_serving">n79 serving-channel callbacks: %1$d</string>
+    <string name="n41_scan">Scan n41 (positive control)</string>
+    <string name="nr_all_scan">Scan all NR bands</string>
+    <string name="scan_records">NR result records: %1$d</string>
+    <string name="scan_no_nr">No NR records returned; coverage cannot be assessed</string>
+    <string name="scan_legacy">Earlier scan format; repeat with this version</string>
+    <string name="n79_candidate">n79 frequency candidate (band not reported)</string>
+    <string name="n79_conflict">n79 frequency conflicts with reported band</string>
 </resources>

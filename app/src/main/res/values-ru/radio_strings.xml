@@ -29,4 +29,11 @@
     <string name="n79_seen">n79 найден; агрегация не подтверждена</string>
     <string name="n79_not_seen">Поиск завершён, n79 не обнаружен (не доказательство отсутствия покрытия)</string>
     <string name="n79_serving">Сообщения об активной несущей n79: %1$d</string>
+    <string name="n41_scan">Поиск n41 (контроль)</string>
+    <string name="nr_all_scan">Поиск всех диапазонов NR</string>
+    <string name="scan_records">Записи NR: %1$d</string>
+    <string name="scan_no_nr">Нет записей NR; покрытие неизвестно</string>
+    <string name="scan_legacy">Старый отчёт; повторите поиск</string>
+    <string name="n79_candidate">Возможная частота n79 (диапазон не указан)</string>
+    <string name="n79_conflict">Частота n79 противоречит указанному диапазону</string>
 </resources>

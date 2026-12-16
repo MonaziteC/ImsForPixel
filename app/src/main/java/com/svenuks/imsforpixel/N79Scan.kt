@@ -40,10 +40,13 @@ internal object N79Scan {
         if (info == null) { RadioDiagnosticStore.fail(ctx, req, "no_data_sim"); return }
         if (!keepGoing()) { RadioDiagnosticStore.fail(ctx, req, "interrupted"); return }
         val tm = ctx.getSystemService(TelephonyManager::class.java).createForSubscriptionId(sub)
+        val label = req.getString("label")
+        val requested = NrScanEvidence.requestedBands(label)
         val report = JSONObject().put("schema", 1).put("state", "capturing")
             .put("app_version", BuildConfig.VERSION_NAME).put("model", Build.MODEL)
             .put("baseband", Build.getRadioVersion() ?: JSONObject.NULL)
-            .put("requested_band", 79).put("data_slot", info.simSlotIndex + 1)
+            .put("scan_mode", label).put("requested_bands", requested?.let { JSONArray(it.toList()) } ?: JSONObject.NULL)
+            .put("data_slot", info.simSlotIndex + 1)
             .put("registered_plmn", tm.networkOperator.takeIf { it.matches(Regex("[0-9]{5,6}")) } ?: JSONObject.NULL)
         val executor = Executors.newSingleThreadExecutor()
         val finished = CountDownLatch(1)
@@ -52,6 +55,15 @@ internal object N79Scan {
         var error: Int? = null
         var callbacks = 0
         var nrRecords = 0
+        var totalRecords = 0
+        var emptyCallbacks = 0
+        var noBandRecords = 0
+        var n79ArfcnCandidates = 0
+        var n79Conflicts = 0
+        var n41ArfcnCandidates = 0
+        var n41ReportedRecords = 0
+        val observedBands = sortedSetOf<Int>()
+        val observedArfcns = sortedSetOf<Int>()
         // Only coarse radio summary, never store location, PCI, NCI or raw CellInfo.
         val n79Plmns = linkedSetOf<String>()
         var n79Seen = false
@@ -61,6 +73,14 @@ internal object N79Scan {
         fun update() = synchronized(lock) {
             report.put("state", terminal).put("scan_error", error ?: JSONObject.NULL)
                 .put("result_callbacks", callbacks).put("nr_result_records", nrRecords)
+                .put("total_result_records", totalRecords).put("empty_callbacks", emptyCallbacks)
+                .put("nr_missing_band_records", noBandRecords)
+                .put("reported_nr_bands", JSONArray(observedBands.toList()))
+                .put("observed_nr_arfcn", JSONArray(observedArfcns.toList()))
+                .put("n79_arfcn_candidate_records", n79ArfcnCandidates)
+                .put("n79_conflicting_records", n79Conflicts)
+                .put("n41_reported_records", n41ReportedRecords)
+                .put("n41_frequency_candidate_records", n41ArfcnCandidates)
                 .put("n79_observed", n79Seen).put("n79_plmns", JSONArray(n79Plmns.toList()))
                 .put("n79_unknown_plmn", n79UnknownPlmn)
                 .put("n79_best_rsrp_dbm", maxRsrp ?: JSONObject.NULL)
@@ -76,11 +96,25 @@ internal object N79Scan {
                 synchronized(lock) {
                     if (terminal != "capturing") return
                     callbacks++
+                    totalRecords += results.size
+                    if (results.isEmpty()) emptyCallbacks++
                     for (cell in results.filterIsInstance<CellInfoNr>()) {
                         nrRecords++
                         val identity = cell.cellIdentity as? android.telephony.CellIdentityNr ?: continue
-                        if (!identity.bands.contains(79)) continue
-                        n79Seen = true
+                        val bands = identity.bands
+                        val arfcn = identity.nrarfcn
+                        observedBands.addAll(bands.filter { it > 0 })
+                        if (arfcn in 0..3279165 && observedArfcns.size < 128) observedArfcns.add(arfcn)
+                        if (bands.isEmpty()) noBandRecords++
+                        if (41 in bands) n41ReportedRecords++
+                        else if (bands.isEmpty() && NrScanEvidence.n41FrequencyCandidate(arfcn)) n41ArfcnCandidates++
+                        when (NrScanEvidence.n79(bands, arfcn)) {
+                            "reported_band" -> n79Seen = true
+                            "arfcn_candidate" -> n79ArfcnCandidates++
+                            "conflicting_band_and_arfcn" -> n79Conflicts++
+                            else -> Unit
+                        }
+                        if (79 !in bands) continue
                         val plmn = identity.mccString.orEmpty() + identity.mncString.orEmpty()
                         if (plmn.matches(Regex("[0-9]{5,6}"))) n79Plmns.add(plmn)
                         else n79UnknownPlmn = true
@@ -94,8 +128,9 @@ internal object N79Scan {
         }
         var scan: NetworkScan? = null
         try {
+            report.put("selection_policy_before", selectionPolicy(tm))
             update()
-            val spec = RadioAccessSpecifier(AccessNetworkConstants.AccessNetworkType.NGRAN, intArrayOf(79), null)
+            val spec = RadioAccessSpecifier(AccessNetworkConstants.AccessNetworkType.NGRAN, requested, null)
             val request = NetworkScanRequest(NetworkScanRequest.SCAN_TYPE_ONE_SHOT, arrayOf(spec),
                 5, 60, true, 1, arrayListOf<String>())
             scan = tm.requestNetworkScan(TelephonyManager.INCLUDE_LOCATION_DATA_FINE, request, executor, callback)
@@ -115,5 +150,22 @@ internal object N79Scan {
             executor.shutdownNow()
             update()
         }
+    }
+
+    /** System API may be absent or denied. Never change the selection policy. */
+    private fun selectionPolicy(tm: TelephonyManager): JSONObject = try {
+        val raw = TelephonyManager::class.java.getMethod("getSystemSelectionChannels").invoke(tm)
+        val entries = raw as? List<*> ?: error("No policy result")
+        val nr = entries.filterIsInstance<RadioAccessSpecifier>().filter {
+            it.radioAccessNetwork == AccessNetworkConstants.AccessNetworkType.NGRAN
+        }
+        JSONObject().put("state", if (entries.isEmpty()) "empty_or_unreported" else "reported")
+            .put("total_specifiers", entries.size)
+            .put("nr_specifiers", JSONArray(nr.map { spec ->
+                JSONObject().put("bands", JSONArray(spec.bands?.toList().orEmpty()))
+                    .put("channels", JSONArray(spec.channels?.toList().orEmpty()))
+            }))
+    } catch (_: Exception) {
+        JSONObject().put("state", "unavailable_or_denied")
     }
 }

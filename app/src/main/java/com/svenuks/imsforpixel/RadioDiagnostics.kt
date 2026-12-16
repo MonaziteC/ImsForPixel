@@ -26,7 +26,7 @@ internal object RadioDiagnostics {
             return
         }
         try {
-            if (request.optString("label") == "N79") N79Scan.capture(context, request, keepGoing)
+            if (NrScanEvidence.isScan(request.optString("label"))) N79Scan.capture(context, request, keepGoing)
             else capture31(context, request, keepGoing)
         }
         catch (_: SecurityException) { RadioDiagnosticStore.fail(context, request, "denied") }
