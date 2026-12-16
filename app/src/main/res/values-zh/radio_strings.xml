@@ -46,4 +46,10 @@
     <string name="auto_radio_candidates">n79 疑似服务频点回调：%1$d</string>
     <string name="auto_radio_export">分享专项检测报告</string>
     <string name="auto_radio_start">开始一键检测</string>
+    <string name="active_trial_title">n79 主动蜂窝网络实验</string>
+    <string name="active_trial_help">关闭 Wi-Fi 和 VPN。可在系统设置中关闭自适应连接及省电模式后复测。主动请求维持当前蜂窝网络并自动下载、上传测试数据，不保证解锁 CA。</string>
+    <string name="active_trial_warning">本次将使用当前默认蜂窝网络连接 Cloudflare 测速服务，最多下载 200 MB、上传 16 MB 测试载荷（另有协议开销），可能产生流量费用。不写入系统设置，勿在通话时测试。</string>
+    <string name="active_trial_settings">打开网络设置</string>
+    <string name="active_trial_start">开始主动实验</string>
+    <string name="active_trial_bytes">下载 %1$.1f MB · 上传 %2$.1f MB</string>
 </resources>

@@ -46,4 +46,10 @@
     <string name="auto_radio_candidates">Возможные частоты активных несущих n79: %1$d</string>
     <string name="auto_radio_export">Поделиться отчётом</string>
     <string name="auto_radio_start">Начать диагностику</string>
+    <string name="active_trial_title">Активный эксперимент n79</string>
+    <string name="active_trial_help">Отключите Wi-Fi и VPN. При необходимости отключите адаптивное подключение и энергосбережение. Запрос сети и ограниченная нагрузка не разблокируют агрегацию.</string>
+    <string name="active_trial_warning">До 200 МБ загрузки и 16 МБ отправки тестовых данных Cloudflare плюс накладные расходы. Возможна плата за трафик. Настройки не изменяются.</string>
+    <string name="active_trial_settings">Открыть настройки сети</string>
+    <string name="active_trial_start">Начать эксперимент</string>
+    <string name="active_trial_bytes">Загрузка %1$.1f МБ · Отправка %2$.1f МБ</string>
 </resources>

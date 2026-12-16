@@ -46,4 +46,10 @@
     <string name="auto_radio_candidates">n79 serving frequency candidates: %1$d</string>
     <string name="auto_radio_export">Share diagnostic report</string>
     <string name="auto_radio_start">Start automatic diagnostic</string>
+    <string name="active_trial_title">n79 active cellular experiment</string>
+    <string name="active_trial_help">Disable Wi-Fi and VPN. Optionally turn off Adaptive connectivity and Battery Saver in Android settings before repeating the test. Requests the existing cellular network, then generates bounded download and upload demand. Not a CA unlock.</string>
+    <string name="active_trial_warning">Run once on your existing default cellular network. Cloudflare receives generated test traffic (up to 200 MB download and 16 MB upload, plus overhead). Data charges may apply. No settings writes. Do not use during calls.</string>
+    <string name="active_trial_settings">Open network settings</string>
+    <string name="active_trial_start">Start active experiment</string>
+    <string name="active_trial_bytes">Download %1$.1f MB · Upload %2$.1f MB</string>
 </resources>

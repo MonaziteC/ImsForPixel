@@ -30,7 +30,8 @@ internal object RadioDiagnostics {
             return
         }
         try {
-            if (request.optString("label") == "N79_AUTO") captureAuto(context, request, keepGoing)
+            if (request.optString("label") == "N79_ACTIVE") capture31(context, request, keepGoing, enhanced = true, activeTrial = true)
+            else if (request.optString("label") == "N79_AUTO") captureAuto(context, request, keepGoing)
             else if (NrScanEvidence.isScan(request.optString("label"))) N79Scan.capture(context, request, keepGoing)
             else capture31(context, request, keepGoing)
         }
@@ -68,7 +69,7 @@ internal object RadioDiagnostics {
 
     @RequiresApi(31)
     @SuppressLint("MissingPermission")
-    private fun capture31(ctx: Context, req: JSONObject, keepGoing: () -> Boolean, enhanced: Boolean = false,
+    private fun capture31(ctx: Context, req: JSONObject, keepGoing: () -> Boolean, enhanced: Boolean = false, activeTrial: Boolean = false,
         publish: (JSONObject) -> Unit = { RadioDiagnosticStore.publish(ctx, req, it) }) {
         val sub = SubscriptionManager.getActiveDataSubscriptionId()
         val sm = ctx.getSystemService(SubscriptionManager::class.java)
@@ -129,6 +130,9 @@ internal object RadioDiagnostics {
                     .put("n79_evidence", if (it.rat == 20) NrScanEvidence.n79(intArrayOf(it.band), it.downArfcn) else "not_nr")
             }))
         val begin = SystemClock.elapsedRealtime()
+        val trial = if (activeTrial) ActiveCellularTrial(ctx, begin) else null
+        if (activeTrial) report.put("policy_start", ActiveCellularTrial.policy(ctx))
+            .put("ue_capability", "not_exposed_by_public_telephony_api")
         val observations = mutableListOf<JSONObject>()
         val lock = Any()
         var events = 0
@@ -210,6 +214,7 @@ internal object RadioDiagnostics {
                     state = "sim_changed"; break
                 }
                 val now = SystemClock.elapsedRealtime()
+                if (trial != null && now - begin >= 5000L) trial.start()
                 val activeTransport = transport()
                 transports.add(activeTransport)
                 val rx = TrafficStats.getMobileRxBytes()
@@ -250,6 +255,7 @@ internal object RadioDiagnostics {
                     .put("device_mobile_tx_peak_mbps", peakTxMbps ?: JSONObject.NULL)
                 if (enhanced) report.put("cached_cell_info_samples", cellSamples)
                     .put("cell_info_scope", "device_cached_observations_not_proof_of_serving_carriers")
+                if (trial != null) report.put("active_trial", trial.snapshot())
                 publish(report)
                 Thread.sleep(1000)
             }
@@ -258,6 +264,9 @@ internal object RadioDiagnostics {
         } catch (_: SecurityException) { state = "denied" }
         catch (_: Exception) { state = "failed" }
         finally {
+            trial?.close()
+            if (trial != null) report.put("active_trial", trial.snapshot())
+                .put("policy_end", ActiveCellularTrial.policy(ctx))
             if (registered) runCatching { tm.unregisterTelephonyCallback(callback) }
             executor.shutdownNow()
             synchronized(lock) {
