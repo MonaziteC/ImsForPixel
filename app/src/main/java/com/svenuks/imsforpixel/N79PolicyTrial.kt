@@ -123,6 +123,9 @@ internal object N79PolicyTrial {
     }
     @SuppressLint("MissingPermission")
     fun run(ctx: Context,req: JSONObject,keepGoing: () -> Boolean,monitor: ((JSONObject)->Unit)->Unit) {
+        if (android.os.Build.VERSION.SDK_INT < 31) {
+            RadioDiagnosticStore.fail(ctx,req,"unsupported"); return
+        }
         val report=JSONObject().put("schema",1).put("app_version",BuildConfig.VERSION_NAME)
             .put("state","capturing").put("phase","preflight").put("policy_scope","background_scan_not_ca_capability")
         fun save() = RadioDiagnosticStore.publish(ctx,req,report)
