@@ -52,4 +52,10 @@
     <string name="active_trial_settings">打开网络设置</string>
     <string name="active_trial_start">开始主动实验</string>
     <string name="active_trial_bytes">下载 %1$.1f MB · 上传 %2$.1f MB</string>
+    <string name="policy_trial_title">n79 频段搜索策略实验</string>
+    <string name="policy_trial_help">仅在可回读且明确限制 NR 频段、原有列表包含 n41 时补入 n79。保留其他频段和制式，监测后恢复原策略。已允许、无限制或不可读则不写入。不能强制 CA。</string>
+    <string name="policy_trial_warning">仅限单 SIM 空闲状态及现有授权会话。搜索策略变化可能暂时影响连接。关闭 Wi-Fi 和 VPN 时，监测可能使用 Cloudflare 测试载荷（下载 200 MB、上传 16 MB，另有开销）。如中断，重新授权后点击恢复原策略。不写入基带固件。</string>
+    <string name="policy_restore_warning">仅在原 SIM 空闲且当前策略匹配实验变更时恢复备份。</string>
+    <string name="policy_trial_start">尝试补入 n79</string>
+    <string name="policy_restore">恢复原策略</string>
 </resources>

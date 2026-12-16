@@ -39,7 +39,7 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
     LaunchedEffect(Unit) {
         while (true) {
             val data = withContext(Dispatchers.IO) {
-                Triple(listOf(RadioDiagnosticStore.report(ctx, "A"), RadioDiagnosticStore.report(ctx, "B")), RadioDiagnosticStore.pending(ctx), listOf("N79", "N41", "NR_ALL", "N79_AUTO", "N79_ACTIVE").associateWith { RadioDiagnosticStore.report(ctx, it) })
+                Triple(listOf(RadioDiagnosticStore.report(ctx, "A"), RadioDiagnosticStore.report(ctx, "B")), RadioDiagnosticStore.pending(ctx), listOf("N79", "N41", "NR_ALL", "N79_AUTO", "N79_ACTIVE", "N79_POLICY", "N79_RESTORE").associateWith { RadioDiagnosticStore.report(ctx, it) })
             }
             reports = data.first; pending = data.second; scanReports = data.third
             delay(1000)
@@ -47,8 +47,8 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
     }
     val unknown = stringResource(R.string.ui_unknown)
     if (confirmScan != null) AlertDialog(onDismissRequest = { confirmScan = null },
-        title = { Text(stringResource(when (confirmScan) { "N79_ACTIVE" -> R.string.active_trial_title; "N79_AUTO" -> R.string.auto_radio_title; else -> R.string.n79_title })) },
-        text = { Text(stringResource(when (confirmScan) { "N79_ACTIVE" -> R.string.active_trial_warning; "N79_AUTO" -> R.string.auto_radio_warning; else -> R.string.n79_warning })) },
+        title = { Text(stringResource(when (confirmScan) { "N79_POLICY", "N79_RESTORE" -> R.string.policy_trial_title; "N79_ACTIVE" -> R.string.active_trial_title; "N79_AUTO" -> R.string.auto_radio_title; else -> R.string.n79_title })) },
+        text = { Text(stringResource(when (confirmScan) { "N79_POLICY" -> R.string.policy_trial_warning; "N79_RESTORE" -> R.string.policy_restore_warning; "N79_ACTIVE" -> R.string.active_trial_warning; "N79_AUTO" -> R.string.auto_radio_warning; else -> R.string.n79_warning })) },
         confirmButton = { TextButton(onClick = {
             scanLabel = confirmScan ?: "N79"; confirmScan = null; permissionDenied = false
             if (ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) onCapture(scanLabel)
@@ -134,6 +134,36 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
                     }
                     Button(onClick = { confirmScan = "N79_ACTIVE" }, enabled = guardianActive && Build.VERSION.SDK_INT >= 33 && !busy && pending == null,
                         modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.active_trial_start)) }
+                }
+            }
+        }
+        item {
+            OutlinedCard {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.policy_trial_title),style=MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.policy_trial_help))
+                    val result=scanReports["N79_POLICY"]
+                    val recovery=scanReports["N79_RESTORE"]
+                    val running=pending?.optString("label") in listOf("N79_POLICY","N79_RESTORE")
+                    if (running) LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
+                    result?.let { r ->
+                        Text("State: "+r.optString("state")+" / "+r.optString("phase"))
+                        if(r.has("plan")) Text("Plan: "+r.optString("plan"))
+                        if(r.has("restore_state")) Text("Restore: "+r.optString("restore_state"))
+                        r.optJSONObject("monitor")?.let { m ->
+                            Text(stringResource(R.string.n79_serving,m.optInt("n79_serving_callbacks")))
+                            Text(stringResource(R.string.auto_radio_candidates,m.optInt("n79_serving_frequency_candidate_callbacks")))
+                        }
+                    }
+                    recovery?.let { Text("Recovery: "+it.optString("state")+" / "+it.optString("restore_state")) }
+                    Button(onClick={confirmScan="N79_POLICY"},enabled=guardianActive && Build.VERSION.SDK_INT>=33 && !busy && pending==null,
+                        modifier=Modifier.fillMaxWidth()){ Text(stringResource(R.string.policy_trial_start)) }
+                    OutlinedButton(onClick={confirmScan="N79_RESTORE"},enabled=guardianActive && !busy && pending==null,
+                        modifier=Modifier.fillMaxWidth()){ Text(stringResource(R.string.policy_restore)) }
+                    if(!running && (result!=null || recovery!=null)) OutlinedButton(onClick={
+                        val body=JSONObject().put("trial",result?:JSONObject.NULL).put("recovery",recovery?:JSONObject.NULL)
+                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,body.toString(2)),null))
+                    }, modifier=Modifier.fillMaxWidth()){ Text(stringResource(R.string.auto_radio_export)) }
                 }
             }
         }
@@ -244,7 +274,7 @@ internal fun RadioDiagnosticPage(modifier: Modifier, busy: Boolean, guardianActi
         }
         item {
             OutlinedButton(enabled = !busy && pending == null && (reports.any { it != null } || scanReports.values.any { it != null }), modifier = Modifier.fillMaxWidth(), onClick = {
-                val body = JSONObject().put("schema", 1).put("A", reports[0] ?: JSONObject.NULL).put("B", reports[1] ?: JSONObject.NULL).apply { for (label in listOf("N79", "N41", "NR_ALL", "N79_AUTO", "N79_ACTIVE")) put(label, scanReports[label] ?: JSONObject.NULL) }.toString(2)
+                val body = JSONObject().put("schema", 1).put("A", reports[0] ?: JSONObject.NULL).put("B", reports[1] ?: JSONObject.NULL).apply { for (label in listOf("N79", "N41", "NR_ALL", "N79_AUTO", "N79_ACTIVE", "N79_POLICY", "N79_RESTORE")) put(label, scanReports[label] ?: JSONObject.NULL) }.toString(2)
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), null))
             }) { Text(stringResource(R.string.radio_export)) }
         }

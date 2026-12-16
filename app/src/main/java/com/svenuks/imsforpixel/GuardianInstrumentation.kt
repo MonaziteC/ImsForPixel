@@ -157,7 +157,7 @@ class GuardianInstrumentation : Instrumentation() {
                     radioJob = radioExecutor.submit {
                         RadioDiagnostics.capture(ctx, radioRequest) {
                             !GuardianStore.stopRequested(ctx, id) && permission() &&
-                                (!(NrScanEvidence.isScan(radioRequest.optString("label")) || radioRequest.optString("label") in listOf("N79_AUTO", "N79_ACTIVE")) || callsIdle())
+                                (!(NrScanEvidence.isScan(radioRequest.optString("label")) || radioRequest.optString("label") in listOf("N79_AUTO", "N79_ACTIVE", "N79_POLICY", "N79_RESTORE")) || callsIdle())
                         }
                     }
                 }
@@ -281,7 +281,7 @@ class GuardianInstrumentation : Instrumentation() {
             receiver?.let { runCatching { ctx.unregisterReceiver(it) } }
             radioJob?.cancel(true)
             radioExecutor.shutdownNow()
-            runCatching { radioExecutor.awaitTermination(3, TimeUnit.SECONDS) }
+            runCatching { radioExecutor.awaitTermination(15, TimeUnit.SECONDS) }
             executor.shutdownNow()
             GuardianRuntime.closing = true
             runCatching { ctx.stopService(Intent(ctx, GuardianService::class.java)) }

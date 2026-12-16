@@ -30,7 +30,11 @@ internal object RadioDiagnostics {
             return
         }
         try {
-            if (request.optString("label") == "N79_ACTIVE") capture31(context, request, keepGoing, enhanced = true, activeTrial = true)
+            if (request.optString("label") in listOf("N79_POLICY", "N79_RESTORE")) {
+                N79PolicyTrial.run(context, request, keepGoing) { publish ->
+                    capture31(context, request, keepGoing, enhanced = true, activeTrial = true, publish = publish)
+                }
+            } else if (request.optString("label") == "N79_ACTIVE") capture31(context, request, keepGoing, enhanced = true, activeTrial = true)
             else if (request.optString("label") == "N79_AUTO") captureAuto(context, request, keepGoing)
             else if (NrScanEvidence.isScan(request.optString("label"))) N79Scan.capture(context, request, keepGoing)
             else capture31(context, request, keepGoing)

@@ -52,4 +52,10 @@
     <string name="active_trial_settings">Открыть настройки сети</string>
     <string name="active_trial_start">Начать эксперимент</string>
     <string name="active_trial_bytes">Загрузка %1$.1f МБ · Отправка %2$.1f МБ</string>
+    <string name="policy_trial_title">Эксперимент политики поиска n79</string>
+    <string name="policy_trial_help">Добавляет n79 только в доступный явный список NR с n41. Другие диапазоны сохраняются. Не принуждает CA.</string>
+    <string name="policy_trial_warning">Одна SIM без вызовов. Возможен перерыв связи и до 216 МБ тестового трафика. При сбое восстановите исходную политику.</string>
+    <string name="policy_restore_warning">Восстановление только для исходной SIM и совпадающей политики.</string>
+    <string name="policy_trial_start">Добавить n79</string>
+    <string name="policy_restore">Восстановить политику</string>
 </resources>
