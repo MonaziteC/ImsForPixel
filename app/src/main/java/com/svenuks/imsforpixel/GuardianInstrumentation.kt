@@ -31,8 +31,33 @@ import java.util.concurrent.TimeUnit
 class GuardianInstrumentation : Instrumentation() {
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
+        val diagnosticId = arguments?.getString("diagnostic_id")
+        if (diagnosticId != null) {
+            Thread({ runDiagnosticOnly(diagnosticId) }, "radio-diagnostic").start()
+            return
+        }
         val id = arguments?.getString("guardian_id").orEmpty()
         Thread({ runGuardian(id) }, "ims-guardian").start()
+    }
+
+    private fun runDiagnosticOnly(id: String) {
+        val ctx = targetContext
+        var automation: UiAutomation? = null
+        val req = RadioDiagnosticStore.pending(ctx)
+        try {
+            require(GuardianStore.validId(id) && req != null && req.optString("id") == id && req.optString("owner") == "standalone")
+            check(!GuardianStore.active(ctx))
+            automation = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+                ?: error("Permission session unavailable")
+            automation.adoptShellPermissionIdentity(Manifest.permission.READ_PHONE_STATE,
+                "android.permission.READ_PRECISE_PHONE_STATE")
+            RadioDiagnostics.capture(ctx, req)
+        } catch (_: Exception) {
+            if (req != null && req.optString("id") == id) RadioDiagnosticStore.fail(ctx, req, "failed")
+        } finally {
+            runCatching { automation?.dropShellPermissionIdentity() }
+            finish(0, Bundle())
+        }
     }
 
     @SuppressLint("MissingPermission", "WakelockTimeout")
@@ -43,6 +68,9 @@ class GuardianInstrumentation : Instrumentation() {
         var listener: CarrierConfigManager.CarrierConfigChangeListener? = null
         var receiver: BroadcastReceiver? = null
         val executor = Executors.newSingleThreadExecutor()
+        val radioExecutor = Executors.newSingleThreadExecutor()
+        var radioJob: java.util.concurrent.Future<*>? = null
+        var radioId: String? = null
         var terminal = "failed"
         val last = JSONObject().put("guardian_id", id)
         val began = SystemClock.elapsedRealtime()
@@ -75,7 +103,8 @@ class GuardianInstrumentation : Instrumentation() {
             automation = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
                 ?: error("Permission session unavailable")
             automation.adoptShellPermissionIdentity(Manifest.permission.READ_PHONE_STATE,
-                "android.permission.READ_PRIVILEGED_PHONE_STATE", Manifest.permission.MODIFY_PHONE_STATE)
+                "android.permission.READ_PRIVILEGED_PHONE_STATE", Manifest.permission.MODIFY_PHONE_STATE,
+                "android.permission.READ_PRECISE_PHONE_STATE")
             delegated = true
             val sm = ctx.getSystemService(SubscriptionManager::class.java)
             val plan = GuardianPlan.create(request, id, sm.activeSubscriptionInfoList.orEmpty()
@@ -121,6 +150,14 @@ class GuardianInstrumentation : Instrumentation() {
             val lock = ctx.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ImsForPixel:config-check")
             while (!GuardianStore.stopRequested(ctx, id)) {
+                val radioRequest = RadioDiagnosticStore.pending(ctx)
+                if (radioRequest != null && radioRequest.optString("owner") == id &&
+                    radioRequest.optString("id") != radioId && (radioJob == null || radioJob!!.isDone)) {
+                    radioId = radioRequest.optString("id")
+                    radioJob = radioExecutor.submit {
+                        RadioDiagnostics.capture(ctx, radioRequest) { !GuardianStore.stopRequested(ctx, id) && permission() }
+                    }
+                }
                 var phase = "config_unreadable"
                 lock.acquire(10_000)
                 try {
@@ -239,6 +276,9 @@ class GuardianInstrumentation : Instrumentation() {
         } finally {
             if (Build.VERSION.SDK_INT >= 34) listener?.let { runCatching { cm.unregisterCarrierConfigChangeListener(it) } }
             receiver?.let { runCatching { ctx.unregisterReceiver(it) } }
+            radioJob?.cancel(true)
+            radioExecutor.shutdownNow()
+            runCatching { radioExecutor.awaitTermination(3, TimeUnit.SECONDS) }
             executor.shutdownNow()
             GuardianRuntime.closing = true
             runCatching { ctx.stopService(Intent(ctx, GuardianService::class.java)) }

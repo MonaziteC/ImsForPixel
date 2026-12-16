@@ -1,0 +1,18 @@
+# v1.3 radio diagnostics
+
+The diagnostic feature is read-only and deliberately separates carrier override status, status-bar icon policy, observed physical channels, and actual traffic. It does not claim to unlock NR-CA or modify modem NV / UE capabilities.
+
+## A/B procedure
+1. Restore carrier defaults explicitly, then authorize a standalone read-only capture in A. Keep the same mobile-data SIM, location, server and radio conditions.
+2. Switch off Wi-Fi and VPN and immediately run the same mobile speed test during the 60 s window.
+3. Apply the intended Pixel IMS configuration and start the guardian. Capture B using that authorized session; repeat the same speed test.
+4. Share the two bounded JSON reports only after reviewing them. A/B labels are user-selected, not proof that a configuration is default. Configuration is read at start and end.
+5. Repeat on China Mobile and China Telecom independently. Compare simultaneous NR serving records and their known total downlink bandwidth, RAT evidence, cached signal values, configuration, and transport. The initial callback can be cached; no callback, empty lists, unknown role and unknown bandwidth are not evidence of unsupported carrier aggregation. LTE primary + NR secondary is not NR+NR CA. Multiple NR records are evidence, not a capability guarantee. Peak device-wide mobile Rx is not a controlled speed-test result and may include other apps or SIMs.
+
+Android 12+ only. The platform's physical-channel listener requires READ_PRECISE_PHONE_STATE or carrier privileges. Availability depends on the authorized session, firmware and radio HAL. Android 13+ requests no location data. No cell IDs, ARFCN, IMEI, IMSI, ICCID, phone number, IP, precise location or raw dumps are collected. Reports remain local until the user explicitly shares them. The app preserves its original carrier-config/guardian behaviors. Standalone capture does not apply or revert configurations; if the authorization dies when Wi-Fi is disabled it will be incomplete.
+
+## Release verification gate
+- Build, JVM tests and lint; verify release shrinker.
+- Pixel / China Mobile: defaults and guarded settings, data-only speed test, compare reports; inspect unknown/error cases; verify guardian still operates normally.
+- China Telecom: same A/B on the affected Pixel and ideally comparative Samsung measurements.
+- No claimed throughput improvement until measured. No speculative modem writes.

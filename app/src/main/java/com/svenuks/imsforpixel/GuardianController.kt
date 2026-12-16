@@ -58,6 +58,24 @@ internal object GuardianController {
             check(adb.shell(GuardianStore.brokerLauncher(id, restore)).exitCode == 0)
         }
     }
+    fun diagnose(context: Context, label: String, port: Int? = null) {
+        val status = GuardianStore.latest(context)
+        val active = GuardianStore.active(context, status)
+        if (active) check(status?.optString("state") == "running")
+        else require(port != null && port in 1..65535)
+        val owner = if (active) status!!.getString("guardian_id") else "standalone"
+        val req = RadioDiagnosticStore.newRequest(context, label, owner)
+        try {
+            if (active) context.sendBroadcast(android.content.Intent(context, GuardianStopReceiver::class.java)
+                .putExtra("guardian_id", owner).putExtra("action", "diagnose"))
+            else Kadb.create("127.0.0.1", port!!, 10_000, 10_000).use { adb ->
+                check(adb.shell(GuardianStore.diagnosticLauncher(req.getString("id"))).exitCode == 0)
+            }
+        } catch (e: Exception) {
+            RadioDiagnosticStore.fail(context, req, "failed")
+            throw e
+        }
+    }
     fun request(context: Context, action: String) {
         val status = GuardianStore.latest(context) ?: error("Guardian is not running")
         val id = status.getString("guardian_id")

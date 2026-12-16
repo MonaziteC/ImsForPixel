@@ -21,6 +21,10 @@ internal object GuardianStore {
         val activation = "am instrument -w -e clear false com.svenuks.imsforpixel/com.svenuks.imsforpixel.BrokerInstrumentation; "
         return detached(activation + captureAndReopen("am instrument -w -e guardian_id $id $COMPONENT"))
     }
+    fun diagnosticLauncher(id: String): String {
+        require(validId(id))
+        return detached("am instrument -w -e diagnostic_id $id $COMPONENT")
+    }
     fun brokerLauncher(id: String, clear: Boolean): String {
         require(validId(id))
         return detached(captureAndReopen("am instrument -w -e clear $clear -e ui_request_id $id " +

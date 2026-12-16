@@ -44,6 +44,8 @@ fun PixelImsApp(initialPage: String = "status") {
     var snapshot by remember { mutableStateOf(GuardianStore.latest(context)) }
     var active by remember { mutableStateOf(GuardianStore.active(context, snapshot)) }
     var launching by remember { mutableStateOf(false) }
+    var radioPending by remember { mutableStateOf(RadioDiagnosticStore.pending(context) != null) }
+    var radioLabel by rememberSaveable { mutableStateOf("A") }
     var menu by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<String?>(null) }
     var restoreDialog by remember { mutableStateOf(false) }
@@ -52,6 +54,7 @@ fun PixelImsApp(initialPage: String = "status") {
     val autoGuard = remember(revision) { GuardianController.enabled(context) }
     val state = snapshot?.optString("state").orEmpty()
     val busy = launching || (active && state in listOf("starting", "restoring"))
+    val controlBusy = busy || radioPending
     DisposableEffect(prefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> revision++ }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -61,8 +64,8 @@ fun PixelImsApp(initialPage: String = "status") {
         while (true) {
             withContext(Dispatchers.IO) {
                 val latest = GuardianStore.latest(context)
-                latest to GuardianStore.active(context, latest)
-            }.let { snapshot = it.first; active = it.second }
+                Triple(latest, GuardianStore.active(context, latest), RadioDiagnosticStore.pending(context) != null)
+            }.let { snapshot = it.first; active = it.second; radioPending = it.third }
             delay(1000)
         }
     }
@@ -81,7 +84,7 @@ fun PixelImsApp(initialPage: String = "status") {
             TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.ui_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    if (active && !busy) DropdownMenuItem(text = { Text(stringResource(R.string.ui_pause)) }, onClick = { menu = false; request("stop") })
+                    if (active && !controlBusy) DropdownMenuItem(text = { Text(stringResource(R.string.ui_pause)) }, onClick = { menu = false; request("stop") })
                     DropdownMenuItem(text = { Text(stringResource(R.string.ui_connection)) }, onClick = { menu = false; sheet = "connect" })
                     DropdownMenuItem(text = { Text(stringResource(R.string.guard_battery)) }, onClick = {
                         menu = false
@@ -95,15 +98,29 @@ fun PixelImsApp(initialPage: String = "status") {
             NavigationBar {
                 NavigationBarItem(selected = page == "status", onClick = { page = "status" },
                     icon = { Icon(Icons.Default.Home, null) }, label = { Text(stringResource(R.string.ui_status)) })
+                NavigationBarItem(selected = page == "radio", onClick = { page = "radio" },
+                    icon = { Icon(Icons.Default.Info, null) }, label = { Text(stringResource(R.string.radio_title)) })
                 NavigationBarItem(selected = page == "config", onClick = { page = "config" },
                     icon = { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(R.string.ui_config)) })
             }
         },
         snackbarHost = { SnackbarHost(snack) }
     ) { insets ->
-        if (page == "status") StatusPage(Modifier.padding(insets), snapshot, active, busy, autoGuard,
+        if (page == "radio") RadioDiagnosticPage(Modifier.padding(insets), controlBusy, active,
+            onCapture = { label ->
+                radioLabel = label
+                if (!active) sheet = "diagnose"
+                else scope.launch {
+                    launching = true
+                    try { withContext(Dispatchers.IO) { GuardianController.diagnose(context, label) }; radioPending = true }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { snack.showSnackbar(actionFailedMessage) }
+                    finally { launching = false }
+                }
+            })
+        else if (page == "status") StatusPage(Modifier.padding(insets), snapshot, active, controlBusy, autoGuard,
             onApply = { apply() }, onView = { page = "config" }, onRestore = { restoreDialog = true })
-        else ConfigPage(Modifier.padding(insets), prefs, revision, active || busy, busy, autoGuard,
+        else ConfigPage(Modifier.padding(insets), prefs, revision, active || controlBusy, controlBusy, autoGuard,
             onApply = { apply() }, onAutoGuard = { prefs.edit().putBoolean("guardian_enabled", it).commit() })
     }
     if (restoreDialog) AlertDialog(onDismissRequest = { restoreDialog = false },
@@ -128,11 +145,13 @@ fun PixelImsApp(initialPage: String = "status") {
                         try {
                             withContext(Dispatchers.IO) {
                                 when {
+                                    action == "diagnose" -> GuardianController.diagnose(context, radioLabel, port)
                                     action == "restore" -> GuardianController.applyOnce(context, port, true)
                                     autoGuard -> GuardianController.activateAndStart(context, port)
                                     else -> GuardianController.applyOnce(context, port, false)
                                 }
                             }
+                            if (action == "diagnose") radioPending = true
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
                             snack.showSnackbar(actionFailedMessage)
@@ -347,6 +366,7 @@ private fun AuthorizationSheet(onDismiss: () -> Unit, guardianActive: Boolean, a
                 Text(stringResource(when {
                     action == "restore" -> R.string.ui_confirm_restore
                     action == "connect" -> R.string.ui_done
+                    action == "diagnose" -> R.string.radio_start
                     autoGuard -> R.string.ui_apply_guard
                     else -> R.string.ui_apply
                 }))

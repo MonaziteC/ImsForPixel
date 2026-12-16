@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_title">无线诊断</string>
+    <string name="radio_explain">A（基线）和 B（修改后）各采集 60 秒。使用同一数据 SIM、地点和测速服务器；开始后立即切换到测速，关闭 Wi-Fi 和 VPN。报告仅代表观测到的载波，不等于基带能力或提速保证。</string>
+    <string name="radio_guard">复用已授权的守护会话；采集不修改无线配置。</string>
+    <string name="radio_standalone">先授权独立只读会话；不会自动修改或清除现有运营商覆盖。</string>
+    <string name="radio_a">A · 基线（先手动恢复默认）</string>
+    <string name="radio_b">B · 修改后配置</string>
+    <string name="radio_start">采集 60 秒</string>
+    <string name="radio_complete">采集完成</string>
+    <string name="radio_running">正在采集</string>
+    <string name="radio_denied">无线数据读取权限被拒绝</string>
+    <string name="radio_unsupported">需要 Android 12 或更新版本</string>
+    <string name="radio_no_sim">没有活动数据 SIM</string>
+    <string name="radio_no_callback">未收到物理载波回调</string>
+    <string name="radio_sim_changed">数据 SIM 已改变，请重新采集</string>
+    <string name="radio_incomplete">采集未完成</string>
+    <string name="radio_nr_count">最多同时 NR 服务载波记录：%1$s</string>
+    <string name="radio_bandwidth">该次观测 NR 总带宽：%1$s</string>
+    <string name="radio_current_nr">最后一次回报的 NR 服务载波记录：%1$s</string>
+    <string name="radio_traffic">整机移动数据接收峰值：%1$s</string>
+    <string name="radio_primary">主载波</string>
+    <string name="radio_secondary">辅载波</string>
+    <string name="radio_export">分享本地 A/B 报告</string>
+</resources>

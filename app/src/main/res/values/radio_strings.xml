@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_title">Radio</string>
+    <string name="radio_explain">Capture 60 seconds in A (baseline) and B (modified), using the same mobile-data SIM, location and speed test. Switch to the speed test immediately; disable Wi-Fi and VPN. Reports describe observed channels, not modem capability or a speed guarantee.</string>
+    <string name="radio_guard">Uses the existing authorized guardian session. No radio changes are made by capture.</string>
+    <string name="radio_standalone">Authorize a separate read-only session first. Existing carrier overrides are not changed or cleared automatically.</string>
+    <string name="radio_a">A · Baseline (restore defaults yourself)</string>
+    <string name="radio_b">B · Modified configuration</string>
+    <string name="radio_start">Capture 60 s</string>
+    <string name="radio_complete">Capture complete</string>
+    <string name="radio_running">Capturing</string>
+    <string name="radio_denied">Radio data permission denied</string>
+    <string name="radio_unsupported">Requires Android 12 or later</string>
+    <string name="radio_no_sim">No active data SIM</string>
+    <string name="radio_no_callback">No physical-channel callback received</string>
+    <string name="radio_sim_changed">Data SIM changed; repeat capture</string>
+    <string name="radio_incomplete">Capture incomplete</string>
+    <string name="radio_nr_count">Most simultaneous NR serving records: %1$s</string>
+    <string name="radio_bandwidth">NR bandwidth at that observation: %1$s</string>
+    <string name="radio_current_nr">Last reported NR serving records: %1$s</string>
+    <string name="radio_traffic">Peak device-wide mobile receive rate: %1$s</string>
+    <string name="radio_primary">Primary</string>
+    <string name="radio_secondary">Secondary</string>
+    <string name="radio_export">Share local A/B report</string>
+</resources>

@@ -73,6 +73,10 @@ class GuardianStopReceiver : BroadcastReceiver() {
         val id = intent.getStringExtra("guardian_id") ?: return
         if (GuardianStore.validId(id)) {
             val action = intent.getStringExtra("action") ?: "stop"
+            if (action == "diagnose") {
+                if (GuardianRuntime.id == id) GuardianRuntime.signal()
+                return
+            }
             if (action !in listOf("stop", "edit", "restore")) return
             GuardianStore.stop(context, id, action)
             GuardianRuntime.signal()
