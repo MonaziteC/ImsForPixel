@@ -68,7 +68,10 @@ fun PixelImsApp(initialPage: String = "status") {
     }
     fun request(action: String) {
         scope.launch {
-            try { withContext(Dispatchers.IO) { GuardianController.request(context, action) } }
+            try {
+                withContext(Dispatchers.IO) { GuardianController.request(context, action) }
+                if (action == "edit") page = "config"
+            }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) { snack.showSnackbar(actionFailedMessage) }
         }
@@ -133,6 +136,8 @@ fun PixelImsApp(initialPage: String = "status") {
                                     else -> GuardianController.applyOnce(context, port, false)
                                 }
                             }
+                            snapshot = GuardianStore.latest(context)
+                            active = GuardianStore.active(context, snapshot)
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
                             snack.showSnackbar(actionFailedMessage)
@@ -287,7 +292,7 @@ private fun ConfigPage(modifier: Modifier, prefs: SharedPreferences, revision: I
         }
         item {
             Button(onClick = onApply, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (locked) R.string.ui_edit else if (autoGuard) R.string.ui_apply_guard else R.string.ui_apply))
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(if (locked) R.string.ui_edit else if (autoGuard) R.string.ui_apply_guard else R.string.ui_apply))
             }
         }
     }

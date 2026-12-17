@@ -14,12 +14,12 @@ import android.os.IBinder
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Semaphore
 
-/** Lives only in :keeper. A restarted plain service cannot recreate instrumentation authority. */
+/** A restarted plain service cannot recreate instrumentation authority. */
 internal object GuardianRuntime {
     @Volatile var id: String? = null
     @Volatile var closing = false
     @Volatile var serviceFailure: Exception? = null
-    var ready = CountDownLatch(1)
+    @Volatile var ready = CountDownLatch(1)
     val wake = Semaphore(0)
     fun signal() { if (wake.availablePermits() == 0) wake.release() }
 }

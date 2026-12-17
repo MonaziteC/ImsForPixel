@@ -18,8 +18,7 @@
 
     <instrumentation
         android:name="com.svenuks.imsforpixel.GuardianInstrumentation"
-        android:targetPackage="com.svenuks.imsforpixel"
-        android:targetProcesses="com.svenuks.imsforpixel:keeper" />
+        android:targetPackage="com.svenuks.imsforpixel" />
 
     <application
         android:allowBackup="true"
@@ -32,14 +31,13 @@
         tools:targetApi="36">
         <service
             android:name=".GuardianService"
-            android:process=":keeper"
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-started continuous monitoring and recovery of custom IMS carrier settings, while an explicitly authorized permission session remains active." />
         </service>
-        <receiver android:name=".GuardianStopReceiver" android:process=":keeper" android:exported="false" />
+        <receiver android:name=".GuardianStopReceiver" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"

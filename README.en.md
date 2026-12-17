@@ -11,7 +11,7 @@ Pixel IMS is an independent fork of [svenuks/ImsForPixel](https://github.com/sve
 - VoLTE, VoNR, Wi-Fi calling, roaming and supplementary-service settings.
 - Optional NSA / SA NR availability and NR Advanced / 5G+ display policy.
 - A guardian for the complete app-owned configuration, with separate initial active SIM targets.
-- A dedicated keeper process, carrier-config change monitoring, verified read-back and rate-limited retries.
+- A foreground guardian service, carrier-config change monitoring, verified read-back and rate-limited retries.
 - Undo and restore carrier defaults from the status page.
 - Official Material 3 components, system light/dark mode and Android 12+ dynamic colors.
 - Short-lived connection/pairing UI. New paired-device entries are named **Pixel IMS**.

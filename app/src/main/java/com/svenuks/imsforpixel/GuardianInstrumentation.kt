@@ -27,7 +27,7 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-/** Keeps the authorized session in :keeper, independent of ordinary UI recreation. */
+/** Keeps the authorized session in the default process, independent of ordinary UI recreation. */
 class GuardianInstrumentation : Instrumentation() {
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
@@ -97,6 +97,8 @@ class GuardianInstrumentation : Instrumentation() {
             val activation = InitialActivation(ctx)
             activation.patchAllSimsAndPoll(Bundle().apply { putString("clear", "false") }, plan)
             runCatching { activation.showImsStatusNotification(true) }
+            GuardianRuntime.ready = java.util.concurrent.CountDownLatch(1)
+            GuardianRuntime.wake.drainPermits()
             GuardianRuntime.id = id
             GuardianRuntime.closing = false
             GuardianRuntime.serviceFailure = null
@@ -123,7 +125,7 @@ class GuardianInstrumentation : Instrumentation() {
                     IntentFilter(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED), ContextCompat.RECEIVER_EXPORTED)
             }
             reopenPage = null
-            runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            if (!GuardianStore.inPlace) runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             val lock = ctx.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ImsForPixel:config-check")
             while (!GuardianStore.stopRequested(ctx, id)) {

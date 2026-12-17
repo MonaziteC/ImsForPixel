@@ -17,6 +17,9 @@ class GuardianStoreTest {
         val command = GuardianStore.launcher("test-123")
         assertTrue(command.startsWith("nohup setsid sh -c "))
         assertTrue(command.contains(GuardianStore.COMPONENT))
+        assertTrue(command.contains("--no-restart"))
+        assertFalse(command.contains("am start"))
+        assertTrue(GuardianStore.brokerLauncher("test-123", false).contains("--no-restart"))
         assertFalse(command.contains("BrokerInstrumentation"))
         assertEquals(1, Regex("am instrument").findAll(command).count())
         assertTrue(command.contains("-e guardian_id test-123"))
@@ -54,7 +57,8 @@ class GuardianStoreTest {
         assertThrows(IllegalArgumentException::class.java) { GuardianStore.stop(context, "test-commands", "anything") }
         val cmd = GuardianStore.brokerLauncher("restore-123", true)
         assertTrue(cmd.contains("-e clear true -e ui_request_id restore-123"))
-        assertTrue(cmd.contains("ui_action=status"))
+        assertTrue(cmd.contains("--no-restart"))
+        assertFalse(cmd.contains("am start"))
         val inner = cmd.substringAfter("sh -c '").substringBeforeLast("' </dev/null")
         assertEquals(0, ProcessBuilder("sh", "-n", "-c", inner).start().waitFor())
     }

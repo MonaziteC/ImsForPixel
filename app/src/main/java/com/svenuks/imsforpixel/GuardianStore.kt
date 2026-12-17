@@ -1,6 +1,5 @@
 package com.svenuks.imsforpixel
 
-import android.app.ActivityManager
 import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
@@ -10,18 +9,23 @@ import java.io.File
 
 /** Small cross-process state, not an unbounded diagnostic history. Only the keeper writes live state. */
 internal object GuardianStore {
-    const val PROCESS = "com.svenuks.imsforpixel:keeper"
+    val inPlace get() = android.os.Build.VERSION.SDK_INT >= 33
     const val COMPONENT = "com.svenuks.imsforpixel/com.svenuks.imsforpixel.GuardianInstrumentation"
     fun root(context: Context) = File(context.filesDir, "guardian").apply { mkdirs() }
     fun validId(id: String) = id.matches(Regex("[a-zA-Z0-9-]{1,64}"))
     fun launcher(id: String): String {
         require(validId(id))
-        return detached(captureAndReopen("am instrument -w -e guardian_id $id $COMPONENT"))
+        return launch("-e guardian_id $id $COMPONENT")
     }
     fun brokerLauncher(id: String, clear: Boolean): String {
         require(validId(id))
-        return detached(captureAndReopen("am instrument -w -e clear $clear -e ui_request_id $id " +
-            "com.svenuks.imsforpixel/com.svenuks.imsforpixel.BrokerInstrumentation"))
+        return launch("-e clear $clear -e ui_request_id $id " +
+            "com.svenuks.imsforpixel/com.svenuks.imsforpixel.BrokerInstrumentation")
+    }
+    private fun launch(args: String): String {
+        // Android attaches --no-restart to the already running default process.
+        if (inPlace) return detached("am instrument -w --no-restart $args")
+        return detached(captureAndReopen("am instrument -w $args"))
     }
     private fun detached(script: String) = "nohup setsid sh -c '$script' </dev/null >/dev/null 2>&1 &"
     private fun captureAndReopen(command: String) =
@@ -40,15 +44,14 @@ internal object GuardianStore {
         } catch (e: Exception) { file.failWrite(out); throw e }
     }
     fun boot(context: Context) = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
-    fun keeperAlive(context: Context, status: JSONObject?): Boolean = runCatching {
-        context.getSystemService(ActivityManager::class.java).runningAppProcesses.orEmpty().any {
-            it.processName == PROCESS && it.pid == status?.optInt("pid", -1)
-        }
-    }.getOrDefault(false)
+    private fun keeperAlive(status: JSONObject): Boolean =
+        status.optInt("pid", -1) == android.os.Process.myPid() &&
+            status.optString("guardian_id") == GuardianRuntime.id
+
     fun active(context: Context, status: JSONObject? = latest(context)): Boolean {
         if (status == null || status.optInt("boot", -2) != boot(context)) return false
         val state = status.optString("state")
-        if (state in listOf("running", "restoring")) return keeperAlive(context, status)
+        if (state in listOf("running", "restoring")) return keeperAlive(status)
         // An initial launcher marker is only provisional, not evidence of an authorized session.
         return state == "starting" && SystemClock.elapsedRealtime() - status.optLong("elapsed", -1) in 0..120_000L
     }
