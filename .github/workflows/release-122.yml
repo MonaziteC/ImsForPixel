@@ -1,0 +1,35 @@
+name: Publish verified Pixel IMS 1.2.2
+on:
+  push:
+    branches: [publish/1.2.2]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3119a75dc194c851c8fca7e88c51a09e86e02486
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "3119a75dc194c851c8fca7e88c51a09e86e02486"
+          test "$(gh run view 50070410380 --json headSha -q .headSha)" = "$(git rev-parse HEAD)"
+          gh run watch 50070410380 --exit-status --interval 15
+          gh run download 50070410380 -n pixel-ims-release-test -D build-artifact
+          mkdir public-assets
+          cp build-artifact/apk/release/app-release.apk public-assets/pixel-ims-1.2.2.apk
+          git archive --format=zip --prefix=PixelIMS/ --output=public-assets/pixel-ims-1.2.2-source.zip HEAD
+          git bundle create pixel-ims-1.2.2.bundle HEAD
+          zip -q public-assets/pixel-ims-1.2.2-git.zip pixel-ims-1.2.2.bundle
+          (cd public-assets && sha256sum *.apk *.zip > SHA256SUMS)
+          sed -n '5,/^## 1\.2\.1$/p' CHANGELOG.md | sed '$d' > notes.md
+          gh release create v1.2.2 --draft --target "$(git rev-parse HEAD)" --title "Pixel IMS 1.2.2" --notes-file notes.md public-assets/*
+          gh release download v1.2.2 -D verify
+          (cd verify && sha256sum -c SHA256SUMS)
+          gh release edit v1.2.2 --draft=false --latest
