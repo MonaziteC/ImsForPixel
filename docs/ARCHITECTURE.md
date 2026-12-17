@@ -10,7 +10,7 @@ Busy state is distinct from a running guardian. A running session neither spins 
 
 `GuardianController` freezes both SIMs' desired preferences in a versioned private request. `ImsCarrierConfig` is the one source of truth shared by ordinary activation and recovery. `NrCarrierConfig` adds optional NR/icon values; Keep SA is removed entirely. Initial activation clears the old runtime layer before applying the new bundle, so a previous SA override is not retained by omission.
 
-The detached validated shell launcher runs the original activation broker, then a retained instrumentation targeting only `com.svenuks.imsforpixel:keeper`. Its service and private command receiver share that process. Ordinary activity recreation is not part of instrumentation. The authorization owner connection remains another required lifecycle participant; a plain service restart cannot recreate authority.
+The guardian applies the selected SIM snapshot and monitors changes in one instrumentation session. On Android 13+ it attaches to the running app with --no-restart. Earlier versions use the compatibility launcher. The guardian runs without a separate foreground service. The private receiver wakes the session for user commands.
 
 Only app-owned settings are merged during recovery. No runtime clear, IMS reset, flight-mode toggle or persistent write occurs during automatic recovery. The app does not automatically set developer/ADB settings. Each initial active slot is frozen to its subscription; a replacement SIM is not silently adopted. All writes pause during calls.
 

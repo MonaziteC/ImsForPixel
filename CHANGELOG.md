@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.2
+
+## 中文
+
+- Android 13 及以上首次打开时申请通知权限。无线调试配对时不再弹出权限请求，启动守护也不再撤销通知权限。
+- 应用配置和启动守护合并为一次会话。Android 13 及以上使用免重启模式，单次应用和恢复默认也保留当前页面。旧版 Android 仍使用兼容流程。
+- 移除首页“开发者选项已关闭”提示和常驻守护通知。配对通知可划掉，配置结果通知 15 秒后自动消失。可在应用内查看或停止守护。
+
+**安装与守护**　此 APK 使用构建环境的开发签名。签名不同需先记录设置、卸载旧版并重新配对。卸载会清除应用数据。守护依赖授权会话，系统回收进程或重启后可能需要重新授权。后台长时间运行尚未经过真机验证。
+
+## English
+
+- On Android 13+, request notification access at first launch. Pairing no longer prompts for it and starting the guardian no longer revokes it.
+- Apply settings and start monitoring in one session. On Android 13+, apply, one-time apply and restore use in-place instrumentation. Older versions retain the compatibility path.
+- Remove the redundant developer-options-off message and ongoing guardian notification. Pairing notifications are dismissible and configuration results expire after 15 seconds. View or stop monitoring in the app.
+
+**Installation and monitoring**  This APK uses the build runner’s development certificate. If signatures differ, record your settings before uninstalling, then install and pair again. Uninstalling clears app data. Process termination or reboot may require reauthorization. Long-running background monitoring has not been verified on a physical device.
+
 ## 1.2.1
 
 - Promote the optimized build after the user's target-device functionality check. Phone-side logic matches 1.2.1-rc1; the version is now 1.2.1 (versionCode 12).

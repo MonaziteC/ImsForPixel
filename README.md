@@ -1,6 +1,6 @@
 # Pixel IMS
 
-[English](README.en.md) · [下载 v1.2.1](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.1) · [使用指南](docs/USAGE.md) · [构建说明](docs/BUILDING.md)
+[English](README.en.md) · [下载 v1.2.2](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.2) · [使用指南](docs/USAGE.md) · [构建说明](docs/BUILDING.md)
 
 **为 Pixel 自定义 IMS 与 NR 配置，并在关闭开发者选项后持续守护。**
 
@@ -24,7 +24,7 @@ Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)�
 
 ## 下载与开始使用
 
-从 [Releases](https://github.com/MonaziteC/ImsForPixel/releases) 下载 APK。当前版本为 [v1.2.1](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.1)。
+从 [Releases](https://github.com/MonaziteC/ImsForPixel/releases) 下载 APK。当前版本为 [v1.2.2](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.2)。
 
 1. 在“配置”页选择 SIM，并设置所需功能。
 2. 点击“应用并守护”，临时连接 Wi-Fi、开启无线调试并完成配对。

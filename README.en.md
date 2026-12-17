@@ -1,6 +1,6 @@
 # Pixel IMS
 
-[简体中文](README.md) · [Download v1.2.1](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.1)
+[简体中文](README.md) · [Download v1.2.2](https://github.com/MonaziteC/ImsForPixel/releases/tag/v1.2.2)
 
 **Customize IMS and NR carrier settings on Pixel, with a guardian that can keep running after developer options are turned off.**
 
