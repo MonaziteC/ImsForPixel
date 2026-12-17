@@ -2,7 +2,6 @@
 -keep class com.svenuks.imsforpixel.BrokerInstrumentation { *; }
 -keep class com.svenuks.imsforpixel.GuardianInstrumentation { *; }
 -keep class com.svenuks.imsforpixel.MainActivity { public <init>(); }
--keep class com.svenuks.imsforpixel.GuardianService { public <init>(); }
 -keep class com.svenuks.imsforpixel.GuardianStopReceiver { public <init>(); }
 
 # ART/Unsafe mirror layout is sensitive to changes; this is a small compatibility helper.

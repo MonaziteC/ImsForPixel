@@ -361,6 +361,7 @@ internal class InitialActivation(private val context: Context) {
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)
+            .setTimeoutAfter(15_000L)
             .build()
             
         notificationManager.notify(203, notification)

@@ -11,7 +11,7 @@ Pixel IMS is an independent fork of [svenuks/ImsForPixel](https://github.com/sve
 - VoLTE, VoNR, Wi-Fi calling, roaming and supplementary-service settings.
 - Optional NSA / SA NR availability and NR Advanced / 5G+ display policy.
 - A guardian for the complete app-owned configuration, with separate initial active SIM targets.
-- A foreground guardian service, carrier-config change monitoring, verified read-back and rate-limited retries.
+- A guardian session, carrier-config change monitoring, verified read-back and rate-limited retries.
 - Undo and restore carrier defaults from the status page.
 - Official Material 3 components, system light/dark mode and Android 12+ dynamic colors.
 - Short-lived connection/pairing UI. New paired-device entries are named **Pixel IMS**.
@@ -29,7 +29,7 @@ The guardian does not need an ongoing ADB connection. Pause it before editing se
 
 Restore stops protection and clears the temporary carrier-override layer for the affected SIMs. This can also clear another tool's temporary overrides on those SIMs; system-only persistent overrides are not touched. Without a live authorized session, restore requires wireless authorization again.
 
-Android 13+ asks for notification permission on first launch. Manual pairing remains available if denied. System settings control foreground service notification visibility.
+Android 13+ asks for notification permission on first launch. Manual pairing remains available if denied. The guardian runs in the authorization session. View or stop it in the app.
 
 ## Build
 

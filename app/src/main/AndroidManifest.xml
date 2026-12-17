@@ -7,8 +7,6 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Initial wireless-ADB authorization; subsequent writes use app-UID Binder. -->
@@ -29,14 +27,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PixelIms"
         tools:targetApi="36">
-        <service
-            android:name=".GuardianService"
-            android:exported="false"
-            android:stopWithTask="false"
-            android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-started continuous monitoring and recovery of custom IMS carrier settings, while an explicitly authorized permission session remains active." />
-        </service>
         <receiver android:name=".GuardianStopReceiver" android:exported="false" />
         <activity
             android:name=".MainActivity"

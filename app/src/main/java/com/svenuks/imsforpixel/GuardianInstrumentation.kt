@@ -3,7 +3,6 @@ package com.svenuks.imsforpixel
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Instrumentation
-import android.app.NotificationManager
 import android.app.UiAutomation
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -46,7 +45,6 @@ class GuardianInstrumentation : Instrumentation() {
         var terminal = "failed"
         val last = JSONObject().put("guardian_id", id)
         val began = SystemClock.elapsedRealtime()
-        var phaseBefore = ""
         var reopenPage: String? = "status"
         val changes = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicInteger>()
         val cm = ctx.getSystemService(CarrierConfigManager::class.java)
@@ -59,13 +57,6 @@ class GuardianInstrumentation : Instrumentation() {
                 .put("elapsed", SystemClock.elapsedRealtime()).put("started", began)
                 .put("boot", GuardianStore.boot(ctx)).put("pid", Process.myPid())
             GuardianStore.write(ctx, last)
-            // Always submit the system-required FGS notification. POST_NOTIFICATIONS controls
-            // drawer visibility; no zero-ID, invalid-channel, or notification-cancellation trick.
-            if (phase != phaseBefore && state == "running") {
-                runCatching { ctx.getSystemService(NotificationManager::class.java)
-                    .notify(GuardianService.NOTIFICATION_ID, GuardianService.notification(ctx, phase)) }
-                phaseBefore = phase
-            }
         }
         try {
             require(GuardianStore.validId(id))
@@ -97,14 +88,8 @@ class GuardianInstrumentation : Instrumentation() {
             val activation = InitialActivation(ctx)
             activation.patchAllSimsAndPoll(Bundle().apply { putString("clear", "false") }, plan)
             runCatching { activation.showImsStatusNotification(true) }
-            GuardianRuntime.ready = java.util.concurrent.CountDownLatch(1)
             GuardianRuntime.wake.drainPermits()
             GuardianRuntime.id = id
-            GuardianRuntime.closing = false
-            GuardianRuntime.serviceFailure = null
-            ContextCompat.startForegroundService(ctx, Intent(ctx, GuardianService::class.java).putExtra("guardian_id", id))
-            check(GuardianRuntime.ready.await(10, TimeUnit.SECONDS)) { "Foreground service did not start" }
-            GuardianRuntime.serviceFailure?.let { throw it }
             if (Build.VERSION.SDK_INT >= 34) {
                 listener = CarrierConfigManager.CarrierConfigChangeListener { slot, subId, _, _ ->
                     if (plan.any { it.slot == slot || it.subId == subId }) {
@@ -248,8 +233,6 @@ class GuardianInstrumentation : Instrumentation() {
             if (Build.VERSION.SDK_INT >= 34) listener?.let { runCatching { cm.unregisterCarrierConfigChangeListener(it) } }
             receiver?.let { runCatching { ctx.unregisterReceiver(it) } }
             executor.shutdownNow()
-            GuardianRuntime.closing = true
-            runCatching { ctx.stopService(Intent(ctx, GuardianService::class.java)) }
             if (delegated) runCatching { automation?.dropShellPermissionIdentity() }
             GuardianRuntime.id = null
             runCatching { publish(terminal, terminal) }

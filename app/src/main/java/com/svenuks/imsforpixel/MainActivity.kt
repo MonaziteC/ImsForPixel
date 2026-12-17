@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
             .setContentTitle(getString(R.string.notification_channel_pairing))
             .setContentText(getString(R.string.notification_pairing_prompt))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setOngoing(true)
+            .setOngoing(false)
             .setAutoCancel(false)
             .addAction(action)
             .build()

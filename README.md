@@ -4,7 +4,7 @@
 
 **为 Pixel 自定义 IMS 与 NR 配置，并在关闭开发者选项后持续守护。**
 
-Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)，保留手机本机无线 ADB 授权方式，无需 Root、电脑或额外安装 Shizuku。首次授权后，可关闭开发者选项，由前台守护服务检查并恢复丢失的配置。
+Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)，保留手机本机无线 ADB 授权方式，无需 Root、电脑或额外安装 Shizuku。首次授权后，可关闭开发者选项，由守护会话检查并恢复丢失的配置。
 
 > 守护依赖仍然存活的授权会话。重启、强行停止或会话失效后，需要重新授权；它不是向系统写入永久配置。
 
@@ -16,7 +16,7 @@ Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)�
 | NR 与图标 | 配置 5G NR（NSA / SA）可用性及 5GA / 5G+ 图标判定策略 |
 | 完整配置守护 | 守护全部由应用写入的自定义配置，而不仅是 NR 选项 |
 | 双 SIM | 分别保存两张 SIM 的设置，并独立维护启动时已启用的 SIM |
-| 关闭调试后运行 | 保留授权会话，前台服务监听配置变化，按需补写并回读确认 |
+| 关闭调试后运行 | 保留授权会话，监听配置变化，按需补写并回读确认 |
 | 撤销配置 | 在状态页停止守护并恢复运营商默认配置 |
 | Material 3 | 状态 / 配置两页，跟随系统明暗模式；Android 12+ 使用系统动态配色 |
 
@@ -47,7 +47,7 @@ Pixel IMS 基于 [svenuks/ImsForPixel](https://github.com/svenuks/ImsForPixel)�
 - **守护不等于永久授权。** 界面退出或划掉最近任务与强行停止不同；守护进程、授权连接死亡或重启后，不能保证自行恢复权限。
 - **实际网络能力需要运营商支持。** IMS 注册、VoNR、Wi-Fi 通话和聚合能力仍取决于套餐、网络、基带与系统。
 - **不是持续重置网络。** 正常守护先检查、仅在配置不匹配时补写；通话期间暂停写入，并有限速与退避。首次明确执行普通激活保留上游 IMS 重置流程。
-- Android 13 及以上首次打开时申请通知权限。拒绝后仍可手动配对。守护使用前台服务，通知是否显示由系统设置决定。
+- Android 13 及以上首次打开时申请通知权限。拒绝后仍可手动配对。守护不再启动前台服务，状态和停止入口保留在应用内。
 - **范围有限的验证。** 当前用户在 Pixel / Android 17 上反馈正常；最低安装版本为 Android 10（API 29），这不代表已覆盖验证所有 Android 版本或其他厂商设备。
 
 常见问题见 [FAQ](docs/FAQ.md)。

@@ -173,11 +173,11 @@ internal fun StatusPage(modifier: Modifier, snapshot: JSONObject?, active: Boole
                         else Icon(if (healthy) Icons.Default.CheckCircle else Icons.Default.Info, null)
                         Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
                     }
-                    Text(stringResource(when {
-                        active && snapshot?.optBoolean("debug_off") == true -> R.string.ui_debug_closed
-                        active && !busy -> R.string.ui_can_close_debug
-                        else -> R.string.ui_guard_intro
-                    }), style = MaterialTheme.typography.bodyMedium)
+                    if (!active || busy) {
+                        Text(stringResource(R.string.ui_guard_intro), style = MaterialTheme.typography.bodyMedium)
+                    } else if (snapshot?.optBoolean("debug_off") != true) {
+                        Text(stringResource(R.string.ui_can_close_debug), style = MaterialTheme.typography.bodyMedium)
+                    }
                     if (active && !busy) Text(stringResource(R.string.guard_count, snapshot?.optInt("repairs") ?: 0), style = MaterialTheme.typography.labelLarge)
                     Button(onClick = onApply, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(if (active) R.string.ui_edit else if (autoGuard) R.string.ui_apply_guard else R.string.ui_apply))

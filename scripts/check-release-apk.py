@@ -89,7 +89,6 @@ def main():
         "com.svenuks.imsforpixel.MainActivity": {"<init>", "onCreate"},
         "com.svenuks.imsforpixel.BrokerInstrumentation": {"<init>", "onCreate"},
         "com.svenuks.imsforpixel.GuardianInstrumentation": {"<init>", "onCreate"},
-        "com.svenuks.imsforpixel.GuardianService": {"<init>", "onStartCommand"},
         "com.svenuks.imsforpixel.GuardianStopReceiver": {"<init>", "onReceive"},
         "org.lsposed.hiddenapibypass.HiddenApiBypass": set(),
         "org.bouncycastle.jce.provider.BouncyCastleProvider": set(),
