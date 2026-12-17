@@ -129,33 +129,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             PixelImsTheme { PixelImsApp(initialPage) }
         }
-    }
-
-    fun requestNotificationPermissionAndShow() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
-            } else {
-                showPairingNotification()
-            }
-        } else {
-            showPairingNotification()
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !prefs.getBoolean("notification_prompted_at_start", false)
+        ) {
+            prefs.edit().putBoolean("notification_prompted_at_start", true).apply()
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                showPairingNotification()
-            } else {
-                Toast.makeText(this, getString(R.string.notification_permission_required), Toast.LENGTH_LONG).show()
-            }
+    fun showPairingNotificationIfAllowed() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(this, R.string.notification_permission_required, Toast.LENGTH_LONG).show()
+            return
         }
+        showPairingNotification()
     }
 
     private fun createNotificationChannel() {

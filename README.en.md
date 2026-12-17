@@ -29,7 +29,7 @@ The guardian does not need an ongoing ADB connection. Pause it before editing se
 
 Restore stops protection and clears the temporary carrier-override layer for the affected SIMs. This can also clear another tool's temporary overrides on those SIMs; system-only persistent overrides are not touched. Without a live authorized session, restore requires wireless authorization again.
 
-The foreground service remains active even when its drawer notification is hidden. Initial authorization changes only this app's notification permission; Android's active-apps UI may still show the service.
+Android 13+ asks for notification permission on first launch. Manual pairing remains available if denied. System settings control foreground service notification visibility.
 
 ## Build
 

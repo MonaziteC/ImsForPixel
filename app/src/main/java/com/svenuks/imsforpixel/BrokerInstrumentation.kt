@@ -21,35 +21,6 @@ class BrokerInstrumentation : Instrumentation() {
         private const val TAG = "VoLTEBrokerInst"
     }
 
-    private fun findMethod(obj: Any, name: String): Method? {
-        var clazz: Class<*>? = obj.javaClass
-        while (clazz != null) {
-            try {
-                val method = clazz.declaredMethods.firstOrNull { it.name == name }
-                if (method != null) {
-                    method.isAccessible = true
-                    return method
-                }
-            } catch (e: Exception) {
-                // Ignore
-            }
-            clazz = clazz.superclass
-        }
-        
-        for (iface in obj.javaClass.interfaces) {
-            try {
-                val method = iface.declaredMethods.firstOrNull { it.name == name }
-                if (method != null) {
-                    method.isAccessible = true
-                    return method
-                }
-            } catch (e: Exception) {
-                // Ignore
-            }
-        }
-        return null
-    }
-
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         Log.d(TAG, "BrokerInstrumentation starting...")
@@ -95,9 +66,10 @@ class BrokerInstrumentation : Instrumentation() {
                 }
                 
                 try {
-                    patchAllSimsAndPoll(arguments)
+                    val activation = InitialActivation(context)
+                    activation.patchAllSimsAndPoll(arguments)
                     completed = true
-                    showImsStatusNotification(!clearArg)
+                    activation.showImsStatusNotification(!clearArg)
                 } finally {
                     if (uiAutomation != null) {
                         try {
@@ -133,6 +105,42 @@ class BrokerInstrumentation : Instrumentation() {
         } catch (e: Exception) {
             Log.e(TAG, "Exception during Instrumentation.finish() ignored safely", e)
         }
+    }
+
+}
+
+internal class InitialActivation(private val context: Context) {
+    private companion object {
+        const val TAG = "ImsActivation"
+    }
+
+    private fun findMethod(obj: Any, name: String): Method? {
+        var clazz: Class<*>? = obj.javaClass
+        while (clazz != null) {
+            try {
+                val method = clazz.declaredMethods.firstOrNull { it.name == name }
+                if (method != null) {
+                    method.isAccessible = true
+                    return method
+                }
+            } catch (e: Exception) {
+                // Ignore
+            }
+            clazz = clazz.superclass
+        }
+
+        for (iface in obj.javaClass.interfaces) {
+            try {
+                val method = iface.declaredMethods.firstOrNull { it.name == name }
+                if (method != null) {
+                    method.isAccessible = true
+                    return method
+                }
+            } catch (e: Exception) {
+                // Ignore
+            }
+        }
+        return null
     }
 
     // Called only inside the adopted UiAutomation shell identity, which supplies
@@ -180,7 +188,7 @@ class BrokerInstrumentation : Instrumentation() {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    private fun patchAllSimsAndPoll(arguments: Bundle?) {
+    fun patchAllSimsAndPoll(arguments: Bundle?, plan: List<GuardianPlan.Target>? = null) {
         val sharedPrefs = context.getSharedPreferences("volte_settings", Context.MODE_PRIVATE)
         val subManager = context.getSystemService(SubscriptionManager::class.java) ?: return
         val carrierConfigManager = context.getSystemService(CarrierConfigManager::class.java) ?: return
@@ -194,7 +202,7 @@ class BrokerInstrumentation : Instrumentation() {
             method.isAccessible = true
             method.invoke(carrierConfigManager, subId, values, persistent)
         }
-        val simTargets = getActiveSimTargets(subManager)
+        val simTargets = plan?.map { it.slot to it.subId } ?: getActiveSimTargets(subManager)
         for (slot in 0..1) java.io.File(context.filesDir, "config_result_$slot.txt").delete()
         Log.d(TAG, "Processing ${simTargets.size} active SIM targets")
 
@@ -224,7 +232,8 @@ class BrokerInstrumentation : Instrumentation() {
                     continue
                 }
             } else {
-                val bundle = ImsCarrierConfig.build(ImsCarrierConfig.snapshot(sharedPrefs, slotIndex))
+                val bundle = plan?.single { it.slot == slotIndex }?.expected
+                    ?: ImsCarrierConfig.build(ImsCarrierConfig.snapshot(sharedPrefs, slotIndex))
                 Log.d(TAG, "Applying custom IMS config for slot $slotIndex (subId $subId)")
 
                 try {
@@ -311,7 +320,7 @@ class BrokerInstrumentation : Instrumentation() {
         }
     }
 
-    private fun showImsStatusNotification(isActivate: Boolean) {
+    fun showImsStatusNotification(isActivate: Boolean) {
         val channelId = "ims_status_channel"
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         

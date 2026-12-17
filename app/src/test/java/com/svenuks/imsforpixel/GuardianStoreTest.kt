@@ -13,11 +13,13 @@ import org.robolectric.annotation.Config
 class GuardianStoreTest {
     private val context: Context get() = org.robolectric.RuntimeEnvironment.getApplication()
 
-    @Test fun activationFinishesBeforeGuardianAndIdsCannotInjectCommands() {
+    @Test fun guardianStartsOneSessionAndIdsCannotInjectCommands() {
         val command = GuardianStore.launcher("test-123")
         assertTrue(command.startsWith("nohup setsid sh -c "))
         assertTrue(command.contains(GuardianStore.COMPONENT))
-        assertTrue(command.indexOf("BrokerInstrumentation;") < command.indexOf("-e guardian_id test-123"))
+        assertFalse(command.contains("BrokerInstrumentation"))
+        assertEquals(1, Regex("am instrument").findAll(command).count())
+        assertTrue(command.contains("-e guardian_id test-123"))
         for (id in listOf("", "../bad", "x;reboot", "$(id)", "x y")) {
             assertThrows(IllegalArgumentException::class.java) { GuardianStore.launcher(id) }
         }

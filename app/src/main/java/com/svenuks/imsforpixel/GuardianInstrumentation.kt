@@ -47,7 +47,7 @@ class GuardianInstrumentation : Instrumentation() {
         val last = JSONObject().put("guardian_id", id)
         val began = SystemClock.elapsedRealtime()
         var phaseBefore = ""
-        var reopenPage: String? = null
+        var reopenPage: String? = "status"
         val changes = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicInteger>()
         val cm = ctx.getSystemService(CarrierConfigManager::class.java)
         fun debugFlag(key: String) = Settings.Global.getInt(ctx.contentResolver, key, -1)
@@ -92,6 +92,11 @@ class GuardianInstrumentation : Instrumentation() {
                 ctx.getSystemService(TelephonyManager::class.java)
                     .createForSubscriptionId(info.subscriptionId).callState == TelephonyManager.CALL_STATE_IDLE
             }
+            // Apply once in the keeper session. Subsequent repairs never reset IMS.
+            check(callsIdle() && plan.all { present(it) }) { "Call active or SIM changed" }
+            val activation = InitialActivation(ctx)
+            activation.patchAllSimsAndPoll(Bundle().apply { putString("clear", "false") }, plan)
+            runCatching { activation.showImsStatusNotification(true) }
             GuardianRuntime.id = id
             GuardianRuntime.closing = false
             GuardianRuntime.serviceFailure = null
@@ -117,6 +122,7 @@ class GuardianInstrumentation : Instrumentation() {
                 ContextCompat.registerReceiver(ctx, receiver,
                     IntentFilter(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED), ContextCompat.RECEIVER_EXPORTED)
             }
+            reopenPage = null
             runCatching { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             val lock = ctx.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ImsForPixel:config-check")

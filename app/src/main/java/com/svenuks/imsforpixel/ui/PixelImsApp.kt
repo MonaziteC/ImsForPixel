@@ -323,7 +323,7 @@ private fun AuthorizationSheet(onDismiss: () -> Unit, guardianActive: Boolean, a
             }
             if (!connection.connected) {
                 OutlinedButton(onClick = {
-                    (context as? MainActivity)?.requestNotificationPermissionAndShow()
+                    (context as? MainActivity)?.showPairingNotificationIfAllowed()
                     runCatching { context.startActivity(Intent("android.settings.WIRELESS_DEBUGGING_SETTINGS")) }
                         .onFailure { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_open_debug)) }

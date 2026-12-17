@@ -16,10 +16,7 @@ internal object GuardianStore {
     fun validId(id: String) = id.matches(Regex("[a-zA-Z0-9-]{1,64}"))
     fun launcher(id: String): String {
         require(validId(id))
-        // Wait for ordinary activation (including its permission release) before the keeper.
-        // Every interpolated value is fixed or validated above; no preference text enters the shell.
-        val activation = "am instrument -w -e clear false com.svenuks.imsforpixel/com.svenuks.imsforpixel.BrokerInstrumentation; "
-        return detached(activation + captureAndReopen("am instrument -w -e guardian_id $id $COMPONENT"))
+        return detached(captureAndReopen("am instrument -w -e guardian_id $id $COMPONENT"))
     }
     fun brokerLauncher(id: String, clear: Boolean): String {
         require(validId(id))
